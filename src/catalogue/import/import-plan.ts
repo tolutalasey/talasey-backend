@@ -88,15 +88,21 @@ function fieldsChanged(fields: ProductFields, existing: ExistingProduct): boolea
   );
 }
 
-function variantChange(variant: PimVariant, existing: ExistingVariant): VariantChange | null {
+// An option's title in the sheet is built from its option values, so a title set in the admin is kept.
+function variantChange(
+  variant: PimVariant,
+  existing: ExistingVariant,
+  keepTitle: boolean,
+): VariantChange | null {
+  const title = keepTitle ? existing.title : variant.title;
   const priceChanged = variant.priceIncVat !== null && variant.priceIncVat !== existing.priceIncVat;
   const changed =
-    variant.title !== existing.title || variant.weightKg !== existing.weightKg || priceChanged;
+    title !== existing.title || variant.weightKg !== existing.weightKg || priceChanged;
   if (!changed) return null;
   return {
     id: existing.id,
     sku: variant.sku,
-    title: variant.title,
+    title,
     weight: variant.weightKg,
     ...(priceChanged && { priceIncVat: variant.priceIncVat as number }),
   };
@@ -151,7 +157,7 @@ export function planImport(
     for (const variant of product.variants) {
       const current = variantsBySku.get(variant.sku);
       if (current) {
-        const change = variantChange(variant, current);
+        const change = variantChange(variant, current, hasVariants(product));
         if (change) variants.push(change);
       } else if (hasOptionValues(product, variant, match)) {
         newVariants.push(variant);

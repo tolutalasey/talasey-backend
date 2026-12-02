@@ -1,3 +1,4 @@
+import { CategoryRepository } from './category.repository.js';
 import { Module } from '@nestjs/common';
 import { CatalogueChanges } from './catalogue-changes.service.js';
 import { CatalogueTransferController } from './catalogue-transfer.controller.js';
@@ -20,6 +21,7 @@ import { StoreCatalogueService } from './store-catalogue.service.js';
   ],
   providers: [
     ProductRepository,
+    CategoryRepository,
     ColourSetRepository,
     CatalogueChanges,
     ProductAdminService,

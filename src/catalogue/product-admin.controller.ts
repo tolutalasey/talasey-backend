@@ -3,14 +3,12 @@ import {
   Delete,
   Get,
   HttpCode,
-  Inject,
   NotFoundException,
   Post,
   Put,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { asc } from 'drizzle-orm';
 import { z } from 'zod';
 import { CurrentStaff, StaffOnly } from '../auth/staff.guard.js';
 import type { StaffUser } from '../auth/staff-user.repository.js';
@@ -23,9 +21,6 @@ import {
   ValidParam,
   ValidQuery,
 } from '../common/contract.js';
-import type { Database } from '../database/client.js';
-import { DATABASE } from '../database/database.module.js';
-import { categories } from '../database/schema/index.js';
 import {
   adminProductSchema,
   bespokeTrialResultSchema,
@@ -41,6 +36,7 @@ import {
   type ProductInput,
 } from './catalogue.schemas.js';
 import { checkBespokeConfig, priceBespoke } from './bespoke/pricing.js';
+import { CategoryRepository } from './category.repository.js';
 import type { CatalogueProduct } from './product.js';
 import { ProductAdminService, type ProductResult } from './product-admin.service.js';
 
@@ -66,7 +62,7 @@ function savedOrThrow(result: ProductResult): CatalogueProduct {
 export class ProductAdminController {
   constructor(
     private readonly products: ProductAdminService,
-    @Inject(DATABASE) private readonly db: Database,
+    private readonly categoryRepository: CategoryRepository,
   ) {}
 
   @Get('products')
@@ -148,14 +144,6 @@ export class ProductAdminController {
   @Get('categories')
   @Returns(z.array(categorySchema))
   categories() {
-    return this.db
-      .select({
-        id: categories.id,
-        handle: categories.handle,
-        name: categories.name,
-        parentId: categories.parentId,
-      })
-      .from(categories)
-      .orderBy(asc(categories.handle));
+    return this.categoryRepository.all();
   }
 }

@@ -15,13 +15,15 @@ import { z } from 'zod';
 import { StaffOnly } from '../auth/staff.guard.js';
 import { AcceptsQuery, Fails, Returns, ValidQuery } from '../common/contract.js';
 import { catalogueRows } from './export/catalogue-export.js';
-import { writeWorkbook } from './export/xlsx-writer.js';
+import { masterSheetExport } from './export/master-sheet-export.js';
+import { writeSheets, writeWorkbook } from './export/xlsx-writer.js';
 import { CatalogueImporter } from './import/catalogue-import.js';
 import { importReport } from './import/import-report.js';
 import { MasterSheetError, MasterSheetPimSource } from './import/master-sheet.js';
 import { summarise } from './import/pim-source.js';
 import { WorkbookError } from './import/xlsx.js';
 import { ProductRepository } from './product.repository.js';
+import { CategoryRepository } from './category.repository.js';
 
 const MAX_SHEET_BYTES = 20 * 1024 * 1024;
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -45,6 +47,7 @@ export class CatalogueTransferController {
   constructor(
     private readonly importer: CatalogueImporter,
     private readonly products: ProductRepository,
+    private readonly categories: CategoryRepository,
   ) {}
 
   // The product master sheet, uploaded from the admin instead of copied onto the server.
@@ -84,6 +87,18 @@ export class CatalogueTransferController {
     response
       .type(XLSX)
       .set('content-disposition', `attachment; filename="talasey-catalogue-${day}.xlsx"`)
+      .send(Buffer.from(workbook));
+  }
+
+  @Get('export/master-sheet')
+  @ApiProduces(XLSX)
+  async exportMasterSheet(@Res() response: Response) {
+    const [products, categories] = await Promise.all([this.products.all(), this.categories.all()]);
+    const workbook = writeSheets(masterSheetExport(products, categories));
+    const day = new Date().toISOString().slice(0, 10);
+    response
+      .type(XLSX)
+      .set('content-disposition', `attachment; filename="talasey-master-sheet-${day}.xlsx"`)
       .send(Buffer.from(workbook));
   }
 }

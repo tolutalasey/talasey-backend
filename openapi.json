@@ -5731,6 +5731,31 @@
         ]
       }
     },
+    "/admin/catalogue/export/master-sheet": {
+      "get": {
+        "operationId": "CatalogueTransferController_exportMasterSheet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: catalogue"
+        ]
+      }
+    },
     "/store/baskets": {
       "post": {
         "operationId": "StoreBasketController_create",
