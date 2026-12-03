@@ -14,7 +14,8 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { StaffOnly } from '../auth/staff.guard.js';
+import { CurrentStaff, StaffOnly } from '../auth/staff.guard.js';
+import type { StaffUser } from '../auth/staff-user.repository.js';
 import { Accepts, Fails, Returns, ValidBody, ValidParam } from '../common/contract.js';
 import {
   enquiryInputSchema,
@@ -87,8 +88,9 @@ export class AdminEnquiriesController {
   async setStatus(
     @ValidParam('id', z.uuid()) id: string,
     @ValidBody(enquiryStatusSchema) body: z.infer<typeof enquiryStatusSchema>,
+    @CurrentStaff() actor: StaffUser,
   ): Promise<EnquiryDto> {
-    const enquiry = await this.enquiries.setStatus(id, body.status);
+    const enquiry = await this.enquiries.setStatus(id, body.status, actor);
     if (!enquiry) throw new NotFoundException('No such enquiry');
     return enquiry;
   }

@@ -83,7 +83,7 @@ export class PromotionsController {
     @ValidBody(promotionInputSchema) body: z.infer<typeof promotionInputSchema>,
     @CurrentStaff() user: StaffUser,
   ): Promise<PromotionDto> {
-    return savedOrThrow(await this.promotions.create(toInput(body), user.name));
+    return savedOrThrow(await this.promotions.create(toInput(body), user));
   }
 
   @Put(':id')
@@ -93,13 +93,17 @@ export class PromotionsController {
   async update(
     @ValidParam('id', z.uuid()) id: string,
     @ValidBody(promotionInputSchema) body: z.infer<typeof promotionInputSchema>,
+    @CurrentStaff() user: StaffUser,
   ): Promise<PromotionDto> {
-    return savedOrThrow(await this.promotions.update(id, toInput(body)));
+    return savedOrThrow(await this.promotions.update(id, toInput(body), user));
   }
 
   @Delete(':id')
   @HttpCode(204)
-  async remove(@ValidParam('id', z.uuid()) id: string): Promise<void> {
-    if (!(await this.promotions.remove(id))) throw new NotFoundException('No such promotion');
+  async remove(
+    @ValidParam('id', z.uuid()) id: string,
+    @CurrentStaff() user: StaffUser,
+  ): Promise<void> {
+    if (!(await this.promotions.remove(id, user))) throw new NotFoundException('No such promotion');
   }
 }

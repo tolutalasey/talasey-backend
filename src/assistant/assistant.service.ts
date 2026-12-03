@@ -1,4 +1,8 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import type { Actor } from '../audit/audit-log.js';
+import { AuditService } from '../audit/audit.service.js';
+import type { Database } from '../database/client.js';
+import { DATABASE } from '../database/database.module.js';
 import { randomUUID } from 'node:crypto';
 import { StoreCatalogueService } from '../catalogue/store-catalogue.service.js';
 import { APP_CONFIG } from '../config/config.module.js';
@@ -41,8 +45,9 @@ const textOf = (content: ContentBlock[]) =>
     .join('')
     .trim();
 
+const SWITCH_SUBJECT = 'site_assistant';
 @Injectable()
-export class AssistantService {
+export class AssistantService implements OnModuleInit {
   private readonly logger = new Logger(AssistantService.name);
 
   constructor(
@@ -54,14 +59,40 @@ export class AssistantService {
     private readonly photos: AssistantPhotos,
     private readonly enquiries: EnquiriesService,
     private readonly log: AssistantLog,
+    private readonly audit: AuditService,
+    @Inject(DATABASE) private readonly db: Database,
   ) {}
+
+  onModuleInit() {
+    this.audit.register<{ on: boolean }>({
+      subject: SWITCH_SUBJECT,
+      permission: 'enquiries',
+      current: async () => ({ on: (await this.store.get(OFF_KEY)) !== '1' }),
+      restore: async (_executor, _id, state) => {
+        await this.setSwitch(state?.on ?? true);
+        return [];
+      },
+    });
+  }
 
   // On when the API key is set and staff haven't switched it off in the admin.
   async isOn(): Promise<boolean> {
     return this.model.enabled && (await this.store.get(OFF_KEY)) !== '1';
   }
 
-  async switchTo(on: boolean): Promise<void> {
+  async switchTo(on: boolean, actor: Actor): Promise<void> {
+    const before = { on: (await this.store.get(OFF_KEY)) !== '1' };
+    await this.setSwitch(on);
+    await this.audit.record(this.db, actor, {
+      subject: SWITCH_SUBJECT,
+      subjectId: SWITCH_SUBJECT,
+      label: `Site assistant switched ${on ? 'on' : 'off'}`,
+      before,
+      after: { on },
+    });
+  }
+
+  private async setSwitch(on: boolean) {
     if (on) await this.store.delete(OFF_KEY);
     else await this.store.set(OFF_KEY, '1');
   }

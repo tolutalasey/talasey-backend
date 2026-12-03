@@ -84,8 +84,9 @@ export class AdminSamplesController {
   @Fails([422, 'No product at that address'])
   async createOffer(
     @ValidBody(newSampleOfferSchema) body: z.infer<typeof newSampleOfferSchema>,
+    @CurrentStaff() actor: StaffUser,
   ): Promise<{ id: string }> {
-    const result = await this.samples.createOffer(body.productHandle, body.label);
+    const result = await this.samples.createOffer(body.productHandle, body.label, actor);
     if (result.status === 'invalid') throw new UnprocessableEntityException(result.problem);
     return { id: result.id };
   }
@@ -96,14 +97,19 @@ export class AdminSamplesController {
   async updateOffer(
     @ValidParam('id', z.uuid()) id: string,
     @ValidBody(sampleOfferChangesSchema) body: z.infer<typeof sampleOfferChangesSchema>,
+    @CurrentStaff() actor: StaffUser,
   ): Promise<void> {
-    if (!(await this.samples.updateOffer(id, body))) throw new NotFoundException('No such sample');
+    if (!(await this.samples.updateOffer(id, body, actor)))
+      throw new NotFoundException('No such sample');
   }
 
   @Delete('offers/:id')
   @HttpCode(204)
-  async deleteOffer(@ValidParam('id', z.uuid()) id: string): Promise<void> {
-    if (!(await this.samples.deleteOffer(id))) throw new NotFoundException('No such sample');
+  async deleteOffer(
+    @ValidParam('id', z.uuid()) id: string,
+    @CurrentStaff() actor: StaffUser,
+  ): Promise<void> {
+    if (!(await this.samples.deleteOffer(id, actor))) throw new NotFoundException('No such sample');
   }
 
   @Get('requests')

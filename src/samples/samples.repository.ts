@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
-import type { Database } from '../database/client.js';
+import type { Database, Executor } from '../database/client.js';
 import { DATABASE } from '../database/database.module.js';
 import {
   productImages,
@@ -11,6 +11,12 @@ import {
 } from '../database/schema/index.js';
 import type { AddressRow } from '../database/schema/orders.js';
 import type { SampleOffer } from './samples.schemas.js';
+
+export interface OfferState {
+  productId: string;
+  label: string;
+  active: boolean;
+}
 
 export type SampleRequestRow = typeof sampleRequests.$inferSelect;
 
@@ -78,6 +84,39 @@ export class SamplesRepository {
       .where(eq(sampleOffers.id, id))
       .returning({ id: sampleOffers.id });
     return rows.length > 0;
+  }
+
+  get executor(): Executor {
+    return this.db;
+  }
+
+  // What the change log keeps of an offer, with its product's name for the log's label.
+  async offerState(
+    id: string,
+    executor: Executor = this.db,
+  ): Promise<(OfferState & { productTitle: string }) | null> {
+    const [row] = await executor
+      .select({
+        productId: sampleOffers.productId,
+        label: sampleOffers.label,
+        active: sampleOffers.active,
+        productTitle: products.title,
+      })
+      .from(sampleOffers)
+      .innerJoin(products, eq(products.id, sampleOffers.productId))
+      .where(eq(sampleOffers.id, id));
+    return row ?? null;
+  }
+
+  async putOffer(executor: Executor, id: string, state: OfferState | null) {
+    if (!state) {
+      await executor.delete(sampleOffers).where(eq(sampleOffers.id, id));
+      return;
+    }
+    await executor
+      .insert(sampleOffers)
+      .values({ id, ...state })
+      .onConflictDoUpdate({ target: sampleOffers.id, set: state });
   }
 
   async deleteOffer(id: string) {

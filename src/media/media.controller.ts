@@ -199,8 +199,8 @@ export class MediaController {
   @HttpCode(204)
   @StaffOnly('uploads')
   @Fails([404, 'No such file'], [409, 'Still used on the site'])
-  async remove(@ValidParam('id', z.uuid()) id: string) {
-    const outcome = await this.media.remove(id);
+  async remove(@ValidParam('id', z.uuid()) id: string, @CurrentStaff() user: StaffUser) {
+    const outcome = await this.media.remove(id, user);
     if (outcome.status === 'not-found') throw new NotFoundException();
     if (outcome.status === 'in-use') {
       throw new ConflictException(

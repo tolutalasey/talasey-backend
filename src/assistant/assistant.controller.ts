@@ -18,7 +18,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { StaffOnly } from '../auth/staff.guard.js';
+import { CurrentStaff, StaffOnly } from '../auth/staff.guard.js';
+import type { StaffUser } from '../auth/staff-user.repository.js';
 import {
   Accepts,
   AcceptsQuery,
@@ -138,8 +139,11 @@ export class AdminAssistantController {
   @Put('switch')
   @Accepts(assistantSwitchSchema)
   @Returns(assistantStatusAdminSchema)
-  async switchTo(@ValidBody(assistantSwitchSchema) body: z.infer<typeof assistantSwitchSchema>) {
-    await this.assistant.switchTo(body.on);
+  async switchTo(
+    @ValidBody(assistantSwitchSchema) body: z.infer<typeof assistantSwitchSchema>,
+    @CurrentStaff() actor: StaffUser,
+  ) {
+    await this.assistant.switchTo(body.on, actor);
     return this.assistant.adminStatus();
   }
 

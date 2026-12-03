@@ -1,4 +1,6 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import type { Actor } from '../audit/audit-log.js';
+import { AuditService } from '../audit/audit.service.js';
 import { desc, eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { APP_CONFIG } from '../config/config.module.js';
@@ -85,15 +87,36 @@ const WORDING: Record<Kind, { what: string; subject: string; reply: string }> = 
 // These need a postcode and a phone number, so the team can find someone local and call back.
 const LOCAL: Kind[] = ['site-survey', 'stockist', 'installer', 'showroom'];
 
+const ENQUIRY_SUBJECT = 'enquiry';
 @Injectable()
-export class EnquiriesService {
+export class EnquiriesService implements OnModuleInit {
   constructor(
     @Inject(DATABASE) private readonly db: Database,
     @Inject(MAILER) private readonly mailer: Mailer,
     @Inject(FILE_STORAGE) private readonly storage: FileStorage,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly content: ContentService,
+    private readonly audit: AuditService,
   ) {}
+
+  onModuleInit() {
+    this.audit.register<{ status: string }>({
+      subject: ENQUIRY_SUBJECT,
+      permission: 'enquiries',
+      current: async (executor, id) => {
+        const [row] = await executor
+          .select({ status: enquiries.status })
+          .from(enquiries)
+          .where(eq(enquiries.id, id));
+        return row ?? null;
+      },
+      restore: async (executor, id, state) => {
+        if (!state) return ['Enquiries come from customers and cannot be removed here'];
+        await executor.update(enquiries).set(state).where(eq(enquiries.id, id));
+        return [];
+      },
+    });
+  }
 
   // Saved first, so a failed email never loses an enquiry; then the inbox and the customer are
   // emailed.
@@ -178,13 +201,31 @@ export class EnquiriesService {
     return bytes && kind ? { bytes, contentType: kind.contentType } : null;
   }
 
-  async setStatus(id: string, status: EnquiryDto['status']): Promise<EnquiryDto | null> {
-    const [row] = await this.db
-      .update(enquiries)
-      .set({ status })
-      .where(eq(enquiries.id, id))
-      .returning();
-    return row ? toDto(row) : null;
+  async setStatus(
+    id: string,
+    status: EnquiryDto['status'],
+    actor: Actor,
+  ): Promise<EnquiryDto | null> {
+    return this.db.transaction(async (tx) => {
+      const [before] = await tx
+        .select({ status: enquiries.status })
+        .from(enquiries)
+        .where(eq(enquiries.id, id));
+      const [row] = await tx
+        .update(enquiries)
+        .set({ status })
+        .where(eq(enquiries.id, id))
+        .returning();
+      if (!row || !before) return null;
+      await this.audit.record(tx, actor, {
+        subject: ENQUIRY_SUBJECT,
+        subjectId: id,
+        label: `Enquiry from ${row.name}`,
+        before,
+        after: { status },
+      });
+      return toDto(row);
+    });
   }
 
   private async productTitle(handle: string): Promise<string | null> {

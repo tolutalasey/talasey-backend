@@ -1,4 +1,6 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import type { Actor } from '../audit/audit-log.js';
+import { AuditService } from '../audit/audit.service.js';
 import { asc, eq, inArray, sql } from 'drizzle-orm';
 import type { Database, Executor } from '../database/client.js';
 import { DATABASE } from '../database/database.module.js';
@@ -25,6 +27,31 @@ export interface PromotionInput {
   active: boolean;
 }
 
+const SUBJECT = 'promotion';
+
+// What the change log keeps of a promotion; its use count is left to run on its own.
+type PromotionState = PromotionInput & { createdBy: string };
+
+const stateOf = (row: PromotionRow): PromotionState => ({
+  name: row.name,
+  code: row.code,
+  kind: row.kind,
+  value: row.value,
+  minSpendPence: row.minSpendPence,
+  startsAt: row.startsAt,
+  endsAt: row.endsAt,
+  maxUses: row.maxUses,
+  active: row.active,
+  createdBy: row.createdBy,
+});
+
+// Dates come back from the log as text.
+const revived = (state: PromotionState): PromotionState => ({
+  ...state,
+  startsAt: new Date(state.startsAt),
+  endsAt: state.endsAt ? new Date(state.endsAt) : null,
+});
+
 export type PromotionChange =
   | { status: 'ok'; promotion: PromotionRow }
   | { status: 'not-found' }
@@ -41,8 +68,36 @@ function inputProblem(input: PromotionInput): string | null {
 }
 
 @Injectable()
-export class PromotionsService {
-  constructor(@Inject(DATABASE) private readonly db: Database) {}
+export class PromotionsService implements OnModuleInit {
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    private readonly audit: AuditService,
+  ) {}
+
+  onModuleInit() {
+    this.audit.register<PromotionState>({
+      subject: SUBJECT,
+      permission: 'catalogue',
+      current: async (executor, id) => {
+        const [row] = await executor.select().from(promotions).where(eq(promotions.id, id));
+        return row ? stateOf(row) : null;
+      },
+      restore: async (executor, id, state) => {
+        if (!state) {
+          await executor.delete(promotions).where(eq(promotions.id, id));
+          return [];
+        }
+        const values = revived(state);
+        const problem = inputProblem(values);
+        if (problem) return [problem];
+        await executor
+          .insert(promotions)
+          .values({ id, ...values })
+          .onConflictDoUpdate({ target: promotions.id, set: values });
+        return [];
+      },
+    });
+  }
 
   list(): Promise<PromotionRow[]> {
     return this.db.select().from(promotions).orderBy(asc(promotions.name));
@@ -66,33 +121,57 @@ export class PromotionsService {
       .where(inArray(promotions.id, ids));
   }
 
-  async create(input: PromotionInput, by: string): Promise<PromotionChange> {
-    return this.save(input, async (values) => {
-      const [row] = await this.db
-        .insert(promotions)
-        .values({ ...values, createdBy: by })
-        .returning();
-      return row ?? null;
+  async create(input: PromotionInput, actor: Actor): Promise<PromotionChange> {
+    return this.save(input, (values) =>
+      this.db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(promotions)
+          .values({ ...values, createdBy: actor.name })
+          .returning();
+        if (row) await this.log(tx, actor, row.id, row.name, null, stateOf(row));
+        return row ?? null;
+      }),
+    );
+  }
+
+  async update(id: string, input: PromotionInput, actor: Actor): Promise<PromotionChange> {
+    return this.save(input, (values) =>
+      this.db.transaction(async (tx) => {
+        const [before] = await tx.select().from(promotions).where(eq(promotions.id, id));
+        const [row] = await tx
+          .update(promotions)
+          .set(values)
+          .where(eq(promotions.id, id))
+          .returning();
+        if (row && before) await this.log(tx, actor, id, row.name, stateOf(before), stateOf(row));
+        return row ?? null;
+      }),
+    );
+  }
+
+  async remove(id: string, actor: Actor): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx.delete(promotions).where(eq(promotions.id, id)).returning();
+      if (row) await this.log(tx, actor, id, row.name, stateOf(row), null);
+      return Boolean(row);
     });
   }
 
-  async update(id: string, input: PromotionInput): Promise<PromotionChange> {
-    return this.save(input, async (values) => {
-      const [row] = await this.db
-        .update(promotions)
-        .set(values)
-        .where(eq(promotions.id, id))
-        .returning();
-      return row ?? null;
+  private log(
+    executor: Executor,
+    actor: Actor,
+    id: string,
+    name: string,
+    before: PromotionState | null,
+    after: PromotionState | null,
+  ) {
+    return this.audit.record(executor, actor, {
+      subject: SUBJECT,
+      subjectId: id,
+      label: `Promotion: ${name}`,
+      before,
+      after,
     });
-  }
-
-  async remove(id: string): Promise<boolean> {
-    const rows = await this.db
-      .delete(promotions)
-      .where(eq(promotions.id, id))
-      .returning({ id: promotions.id });
-    return rows.length > 0;
   }
 
   private async save(

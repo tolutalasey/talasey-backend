@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
-import type { Editor } from '../content/content.service.js';
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { eq } from 'drizzle-orm';
+import type { Actor } from '../audit/audit-log.js';
+import { AuditService } from '../audit/audit.service.js';
+import type { Database } from '../database/client.js';
+import { DATABASE } from '../database/database.module.js';
+import { mediaFiles } from '../database/schema/index.js';
 import { ContentService } from '../content/content.service.js';
 import { contentType } from '../content/content-types.js';
 import { FILE_STORAGE, type FileStorage } from '../uploads/file-storage.js';
@@ -19,18 +24,82 @@ export type MediaOutcome =
 
 export const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 
+const SUBJECT = 'media_file';
+
+// What the change log keeps: enough to bring back an earlier file, since old files stay stored.
+type MediaState = Pick<
+  MediaRow,
+  | 'name'
+  | 'kind'
+  | 'path'
+  | 'contentType'
+  | 'bytes'
+  | 'width'
+  | 'height'
+  | 'sourceUrl'
+  | 'updatedBy'
+>;
+
+const stateOf = (file: MediaRow): MediaState => ({
+  name: file.name,
+  kind: file.kind,
+  path: file.path,
+  contentType: file.contentType,
+  bytes: file.bytes,
+  width: file.width,
+  height: file.height,
+  sourceUrl: file.sourceUrl,
+  updatedBy: file.updatedBy,
+});
+
 const KIND_TEXT: Record<MediaKind, string> = {
   photo: 'a JPEG, PNG or WebP photo',
   document: 'a PDF',
 };
 
 @Injectable()
-export class MediaService {
+export class MediaService implements OnModuleInit {
   constructor(
     private readonly files: MediaRepository,
     private readonly content: ContentService,
+    private readonly audit: AuditService,
     @Inject(FILE_STORAGE) private readonly storage: FileStorage,
+    @Inject(DATABASE) private readonly db: Database,
   ) {}
+
+  onModuleInit() {
+    this.audit.register<MediaState>({
+      subject: SUBJECT,
+      permission: 'uploads',
+      current: async (executor, id) => {
+        const [row] = await executor.select().from(mediaFiles).where(eq(mediaFiles.id, id));
+        return row ? stateOf(row) : null;
+      },
+      restore: async (executor, id, state) => {
+        if (!state) {
+          const uses = await this.usedOn(id);
+          if (uses.length > 0) return [`Still used on ${uses.map((use) => use.label).join(', ')}`];
+          await executor.delete(mediaFiles).where(eq(mediaFiles.id, id));
+          return [];
+        }
+        await executor
+          .insert(mediaFiles)
+          .values({ id, ...state })
+          .onConflictDoUpdate({ target: mediaFiles.id, set: { ...state, updatedAt: new Date() } });
+        return [];
+      },
+    });
+  }
+
+  private log(actor: Actor, id: string, before: MediaRow | null, after: MediaRow | null) {
+    return this.audit.record(this.db, actor, {
+      subject: SUBJECT,
+      subjectId: id,
+      label: `File: ${(after ?? before)?.name ?? id}`,
+      before: before && stateOf(before),
+      after: after && stateOf(after),
+    });
+  }
 
   list(search?: string, kind?: MediaKind) {
     return this.files.list(search, kind);
@@ -43,7 +112,7 @@ export class MediaService {
   async add(
     bytes: Buffer,
     fileName: string | undefined,
-    editor: Pick<Editor, 'name'>,
+    editor: Actor,
     { kind, sourceUrl }: { kind?: MediaKind; sourceUrl?: string } = {},
   ): Promise<MediaOutcome> {
     const facts = factsOf(bytes);
@@ -66,11 +135,12 @@ export class MediaService {
       sourceUrl: sourceUrl ?? null,
       updatedBy: editor.name,
     });
+    await this.log(editor, file.id, null, file);
     return { status: 'saved', file };
   }
 
   // The new file takes the old one's place everywhere, at the same address.
-  async replace(id: string, bytes: Buffer, editor: Pick<Editor, 'name'>): Promise<MediaOutcome> {
+  async replace(id: string, bytes: Buffer, editor: Actor): Promise<MediaOutcome> {
     const current = await this.files.find(id);
     if (!current) return { status: 'not-found' };
     const facts = factsOf(bytes);
@@ -87,12 +157,17 @@ export class MediaService {
       height: facts.height,
       updatedBy: editor.name,
     });
-    return file ? { status: 'saved', file } : { status: 'not-found' };
+    if (!file) return { status: 'not-found' };
+    await this.log(editor, id, current, file);
+    return { status: 'saved', file };
   }
 
-  async rename(id: string, name: string, editor: Pick<Editor, 'name'>): Promise<MediaOutcome> {
-    const file = await this.files.update(id, { name, updatedBy: editor.name });
-    return file ? { status: 'saved', file } : { status: 'not-found' };
+  async rename(id: string, name: string, editor: Actor): Promise<MediaOutcome> {
+    const before = await this.files.find(id);
+    const file = before && (await this.files.update(id, { name, updatedBy: editor.name }));
+    if (!before || !file) return { status: 'not-found' };
+    await this.log(editor, id, before, file);
+    return { status: 'saved', file };
   }
 
   // Every page and product that links to the file.
@@ -116,12 +191,16 @@ export class MediaService {
     ];
   }
 
-  async remove(id: string): Promise<MediaOutcome | { status: 'in-use'; uses: MediaUse[] }> {
+  async remove(
+    id: string,
+    editor: Actor,
+  ): Promise<MediaOutcome | { status: 'in-use'; uses: MediaUse[] }> {
     const file = await this.files.find(id);
     if (!file) return { status: 'not-found' };
     const uses = await this.usedOn(id);
     if (uses.length > 0) return { status: 'in-use', uses };
     await this.files.remove(id);
+    await this.log(editor, id, file, null);
     return { status: 'saved', file };
   }
 
