@@ -1,5 +1,7 @@
 import { CategoryRepository } from './category.repository.js';
 import { Module } from '@nestjs/common';
+import { ContentModule } from '../content/content.module.js';
+import { PageWordsService } from './page-words/page-words.service.js';
 import { CatalogueChanges } from './catalogue-changes.service.js';
 import { CatalogueTransferController } from './catalogue-transfer.controller.js';
 import { ColourSetAdminController } from './colour-sets/colour-set-admin.controller.js';
@@ -13,6 +15,7 @@ import { StoreCatalogueController } from './store-catalogue.controller.js';
 import { StoreCatalogueService } from './store-catalogue.service.js';
 
 @Module({
+  imports: [ContentModule],
   controllers: [
     StoreCatalogueController,
     ProductAdminController,
@@ -28,6 +31,7 @@ import { StoreCatalogueService } from './store-catalogue.service.js';
     ColourSetService,
     StoreCatalogueService,
     CatalogueImporter,
+    PageWordsService,
   ],
   exports: [
     ProductRepository,
