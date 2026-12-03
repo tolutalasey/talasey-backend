@@ -137,6 +137,7 @@ export class ProductRepository {
         variantCount: sql<number>`count(${variants.id})::int`,
         priceFromPence: sql<number | null>`min(${variants.pricePence})`,
         unpriced: sql<number>`count(${variants.id}) filter (where ${variants.pricePence} is null)::int`,
+        reduced: sql<number>`count(${variants.id}) filter (where ${variants.wasPricePence} > ${variants.pricePence})::int`,
         thumbnail: sql<
           string | null
         >`(select url from product_image i where i.product_id = ${products.id} order by i.rank limit 1)`,

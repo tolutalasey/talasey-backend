@@ -168,6 +168,7 @@ export const productSummarySchema = z.object({
   variantCount: z.number().int(),
   priceFromPence: z.number().int().nullable(),
   unpriced: z.number().int(),
+  reduced: z.number().int().describe('Options with a was price, shown as clearance'),
   thumbnail: z.string().nullable(),
   updatedAt: z.iso.datetime(),
 });

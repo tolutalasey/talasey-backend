@@ -3233,6 +3233,12 @@
                         "minimum": -9007199254740991,
                         "maximum": 9007199254740991
                       },
+                      "reduced": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991,
+                        "description": "Options with a was price, shown as clearance"
+                      },
                       "thumbnail": {
                         "nullable": true,
                         "type": "string"
@@ -3252,6 +3258,7 @@
                       "variantCount",
                       "priceFromPence",
                       "unpriced",
+                      "reduced",
                       "thumbnail",
                       "updatedAt"
                     ],

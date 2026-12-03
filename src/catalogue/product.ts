@@ -78,6 +78,7 @@ export interface ProductSummary {
   variantCount: number;
   priceFromPence: number | null;
   unpriced: number;
+  reduced: number;
   thumbnail: string | null;
   updatedAt: Date;
 }
