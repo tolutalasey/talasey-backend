@@ -1203,6 +1203,12 @@ export const CONTENT_TYPES: ContentType[] = [
             help: 'Category names, one per line',
           },
           { name: 'titleIncludes', label: 'Words in the product name', kind: 'list' },
+          {
+            name: 'clearance',
+            label: 'Clearance products',
+            kind: 'boolean',
+            help: 'Lists every product with a was price, like the Clearance page',
+          },
         ],
       },
       {
@@ -1265,7 +1271,11 @@ export const CONTENT_TYPES: ContentType[] = [
         closing: optionalText,
         photo: image.nullish(),
         gallery: z.array(z.object({ photo: image, caption: optionalText })).default([]),
-        scope: z.object({ categories: list, titleIncludes: list }),
+        scope: z.object({
+          categories: list,
+          titleIncludes: list,
+          clearance: z.boolean().optional(),
+        }),
         video: optionalText,
         sections: list,
         alsoNeed: list,
@@ -1288,8 +1298,11 @@ export const CONTENT_TYPES: ContentType[] = [
         seo,
       })
       .refine(
-        (page) => page.scope.categories.length > 0 || page.scope.titleIncludes.length > 0,
-        'A range page needs products: give categories or words in the product name',
+        (page) =>
+          page.scope.categories.length > 0 ||
+          page.scope.titleIncludes.length > 0 ||
+          page.scope.clearance === true,
+        'A range page needs products: give categories, words in the product name, or tick Clearance products',
       ),
   },
   {
