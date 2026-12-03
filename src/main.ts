@@ -5,8 +5,13 @@ import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { APP_CONFIG } from './config/config.module.js';
 import type { AppConfig } from './config/config.schema.js';
+import { parseConfig } from './config/config.schema.js';
 import { configureApp } from './configure-app.js';
+import { runMigrations } from './database/migrate.js';
 import { createOpenApiDocument } from './openapi.js';
+
+// The database is brought up to date before the server takes any requests.
+await runMigrations(parseConfig(process.env).DATABASE_URL);
 
 const app = configureApp(
   await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true }),
