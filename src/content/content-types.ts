@@ -20,7 +20,11 @@ export type Field =
     }
   | { name: string; label: string; kind: 'select'; options: readonly string[]; help?: string }
   | { name: string; label: string; kind: 'group' | 'items'; fields: Field[]; help?: string }
-  | { name: string; label: string; kind: 'image' | 'file'; help?: string };
+  | { name: string; label: string; kind: 'image' | 'file'; help?: string }
+  // A heading that splits a long form into the page's sections; it holds no data.
+  | { name: string; label: string; kind: 'section'; help?: string }
+  // Product web addresses, picked from the shop's products.
+  | { name: string; label: string; kind: 'products'; help?: string };
 
 export interface ContentType {
   type: string;
@@ -130,6 +134,18 @@ const linkFields: Field[] = [
 
 // Homepage sections added to match the current site. Left empty, they keep its wording.
 const KEEPS = "Leave empty to keep the current site's wording";
+const TILE_HELP = 'A tile without a photo shows the photo of the page it goes to';
+const section = (name: string, label: string): Field => ({
+  name: `${name}Section`,
+  label,
+  kind: 'section',
+});
+const hideField = (name: string): Field => ({
+  name,
+  label: 'Hide this section',
+  kind: 'boolean',
+});
+const hidden = z.boolean().optional();
 const TILE_FIELDS: Field[] = [
   { name: 'photo', label: 'Photo', kind: 'image' },
   { name: 'title', label: 'Title', kind: 'text' },
@@ -179,8 +195,7 @@ const galleryCategories = z
 const productsField: Field = {
   name: 'products',
   label: 'Show on these products',
-  kind: 'list',
-  help: 'Product web addresses, one per line',
+  kind: 'products',
 };
 const documentRangesField: Field = {
   name: 'ranges',
@@ -352,6 +367,8 @@ export const CONTENT_TYPES: ContentType[] = [
     keyField: null,
     locked: false,
     fields: [
+      section('hero', 'Top of the page'),
+      { name: 'heroEyebrow', label: 'Small label above the heading', kind: 'text', help: KEEPS },
       { name: 'h1', label: 'Main heading', kind: 'text' },
       { name: 'intro', label: 'Introduction', kind: 'textarea' },
       {
@@ -360,11 +377,12 @@ export const CONTENT_TYPES: ContentType[] = [
         kind: 'items',
         fields: linkFields,
       },
+      { name: 'heroSticker', label: 'Round sticker', kind: 'text', help: KEEPS },
       {
         name: 'heroScenes',
         label: 'Hero photos',
         kind: 'items',
-        help: 'They take turns behind the heading, each with a tab that links to its range',
+        help: 'They take turns behind the heading in this order, each with a tab that links to its page',
         fields: [
           { name: 'photo', label: 'Photo', kind: 'image' },
           { name: 'topic', label: 'Small label', kind: 'text' },
@@ -372,18 +390,38 @@ export const CONTENT_TYPES: ContentType[] = [
           { name: 'href', label: 'Goes to', kind: 'text' },
         ],
       },
-      { name: 'projectsHeading', label: 'Tiles heading', kind: 'text', help: KEEPS },
-      { name: 'projectsIntro', label: 'Tiles introduction', kind: 'textarea', help: KEEPS },
+      section('trust', 'Reasons to buy'),
+      hideField('hideTrust'),
+      {
+        name: 'trustPoints',
+        label: 'Reasons (up to four)',
+        kind: 'items',
+        help: KEEPS,
+        fields: [
+          { name: 'title', label: 'Title', kind: 'text' },
+          { name: 'text', label: 'Text', kind: 'text' },
+          { name: 'href', label: 'Goes to', kind: 'text' },
+        ],
+      },
+      section('projects', 'Project tiles'),
+      hideField('hideProjects'),
+      { name: 'projectsEyebrow', label: 'Small label', kind: 'text', help: KEEPS },
+      { name: 'projectsHeading', label: 'Heading', kind: 'text', help: KEEPS },
+      { name: 'projectsIntro', label: 'Introduction', kind: 'textarea', help: KEEPS },
       {
         name: 'projectTiles',
         label: 'Project tiles',
         kind: 'items',
+        help: TILE_HELP,
         fields: TILE_FIELDS,
       },
-      { name: 'whyHeading', label: 'Why Talasey heading', kind: 'text', help: KEEPS },
+      section('why', 'Why Talasey'),
+      hideField('hideWhy'),
+      { name: 'whyEyebrow', label: 'Small label', kind: 'text', help: KEEPS },
+      { name: 'whyHeading', label: 'Heading', kind: 'text', help: KEEPS },
       {
         name: 'whyPoints',
-        label: 'Why Talasey points',
+        label: 'Points',
         kind: 'items',
         help: KEEPS,
         fields: [
@@ -401,22 +439,39 @@ export const CONTENT_TYPES: ContentType[] = [
           { name: 'label', label: 'What it counts', kind: 'text' },
         ],
       },
-      { name: 'collectionsHeading', label: 'Collections heading', kind: 'text', help: KEEPS },
-      {
-        name: 'collectionsIntro',
-        label: 'Collections introduction',
-        kind: 'textarea',
-        help: KEEPS,
-      },
+      section('collections', 'Collections'),
+      hideField('hideCollections'),
+      { name: 'collectionsEyebrow', label: 'Small label', kind: 'text', help: KEEPS },
+      { name: 'collectionsHeading', label: 'Heading', kind: 'text', help: KEEPS },
+      { name: 'collectionsIntro', label: 'Introduction', kind: 'textarea', help: KEEPS },
       {
         name: 'collections',
         label: 'Collections',
         kind: 'items',
-        help: KEEPS,
+        help: TILE_HELP,
         fields: TILE_FIELDS,
       },
-      { name: 'stepsHeading', label: 'Planning steps heading', kind: 'text', help: KEEPS },
-      { name: 'stepsIntro', label: 'Planning steps introduction', kind: 'textarea', help: KEEPS },
+      section('featured', 'Featured products'),
+      hideField('hideFeatured'),
+      { name: 'featuredEyebrow', label: 'Small label', kind: 'text', help: KEEPS },
+      { name: 'featuredHeading', label: 'Heading', kind: 'text' },
+      {
+        name: 'products',
+        label: 'Featured products',
+        kind: 'products',
+        help: 'In this order. Spaces left are filled with the newest products that have a photo and a price. A product can also be featured from its own page in /admin',
+      },
+      {
+        name: 'featuredAction',
+        label: 'Link beside the heading',
+        kind: 'group',
+        fields: linkFields,
+      },
+      section('steps', 'Planning steps'),
+      hideField('hideSteps'),
+      { name: 'stepsEyebrow', label: 'Small label', kind: 'text', help: KEEPS },
+      { name: 'stepsHeading', label: 'Heading', kind: 'text', help: KEEPS },
+      { name: 'stepsIntro', label: 'Introduction', kind: 'textarea', help: KEEPS },
       {
         name: 'steps',
         label: 'Planning steps',
@@ -427,6 +482,9 @@ export const CONTENT_TYPES: ContentType[] = [
           { name: 'links', label: 'Links', kind: 'items', fields: linkFields },
         ],
       },
+      section('season', 'This season'),
+      hideField('hideSeason'),
+      { name: 'seasonEyebrow', label: 'Small label', kind: 'text', help: KEEPS },
       {
         name: 'seasonalBlocks',
         label: 'Seasonal blocks',
@@ -439,45 +497,50 @@ export const CONTENT_TYPES: ContentType[] = [
           { name: 'action', label: 'Button', kind: 'group', fields: linkFields },
         ],
       },
-      { name: 'featuredHeading', label: 'Featured products heading', kind: 'text' },
-      {
-        name: 'products',
-        label: 'Featured products',
-        kind: 'list',
-        help: 'Product web addresses, one per line. Spaces left are filled with the newest products that have a photo and a price',
-      },
-      { name: 'newsHeading', label: 'Articles heading', kind: 'text', help: KEEPS },
-      { name: 'newsIntro', label: 'Articles introduction', kind: 'textarea', help: KEEPS },
-      { name: 'samplesHeading', label: 'Samples heading', kind: 'text', help: KEEPS },
-      { name: 'samplesText', label: 'Samples text', kind: 'textarea', help: KEEPS },
+      section('news', 'Articles'),
+      hideField('hideNews'),
+      { name: 'newsEyebrow', label: 'Small label', kind: 'text', help: KEEPS },
+      { name: 'newsHeading', label: 'Heading', kind: 'text', help: KEEPS },
+      { name: 'newsIntro', label: 'Introduction', kind: 'textarea', help: KEEPS },
+      { name: 'newsAction', label: 'Link beside the heading', kind: 'group', fields: linkFields },
+      section('samples', 'Samples'),
+      hideField('hideSamples'),
+      { name: 'samplesEyebrow', label: 'Small label', kind: 'text', help: KEEPS },
+      { name: 'samplesHeading', label: 'Heading', kind: 'text', help: KEEPS },
+      { name: 'samplesText', label: 'Text', kind: 'textarea', help: KEEPS },
       {
         name: 'samplesPoints',
-        label: 'Samples ticks',
+        label: 'Ticks',
         kind: 'list',
         help: 'One per line. ' + KEEPS,
       },
       {
         name: 'samplesActions',
-        label: 'Samples buttons',
+        label: 'Buttons',
         kind: 'items',
         help: KEEPS,
         fields: linkFields,
       },
-      { name: 'closingHeading', label: 'Closing heading', kind: 'text', help: KEEPS },
-      { name: 'closingText', label: 'Closing text', kind: 'textarea', help: KEEPS },
+      section('closing', 'Closing block'),
+      hideField('hideClosing'),
+      { name: 'closingHeading', label: 'Heading', kind: 'text', help: KEEPS },
+      { name: 'closingText', label: 'Text', kind: 'textarea', help: KEEPS },
       {
         name: 'closingActions',
-        label: 'Closing buttons',
+        label: 'Buttons',
         kind: 'items',
         help: KEEPS,
         fields: linkFields,
       },
+      section('search', 'Search engines'),
       seoField,
     ],
     schema: z.object({
       h1: required('main heading'),
       intro: required('introduction'),
+      heroEyebrow: optionalText,
       heroActions: z.array(link).length(2, 'Add exactly two buttons'),
+      heroSticker: optionalText,
       heroScenes: z
         .array(
           z.object({
@@ -488,9 +551,20 @@ export const CONTENT_TYPES: ContentType[] = [
           }),
         )
         .default([]),
+      hideTrust: hidden,
+      trustPoints: z
+        .array(
+          z.object({ title: required('title'), text: required('text'), href: required('link') }),
+        )
+        .max(4, 'Add up to four reasons')
+        .optional(),
+      hideProjects: hidden,
+      projectsEyebrow: optionalText,
       projectsHeading: optionalText,
       projectsIntro: optionalText,
       projectTiles: z.array(homeTile).min(2, 'Add at least two project tiles'),
+      hideWhy: hidden,
+      whyEyebrow: optionalText,
       whyHeading: optionalText,
       whyPoints: z
         .array(z.object({ title: required('title'), text: required('text') }))
@@ -500,15 +574,21 @@ export const CONTENT_TYPES: ContentType[] = [
         .array(z.object({ value: required('number'), label: required('what it counts') }))
         .max(4, 'Add up to four numbers')
         .optional(),
+      hideCollections: hidden,
+      collectionsEyebrow: optionalText,
       collectionsHeading: optionalText,
       collectionsIntro: optionalText,
       collections: z.array(homeTile).max(12, 'Add up to 12 collections').optional(),
+      hideSteps: hidden,
+      stepsEyebrow: optionalText,
       stepsHeading: optionalText,
       stepsIntro: optionalText,
       steps: z
         .array(z.object({ title: required('step'), links: z.array(link).default([]) }))
         .max(6, 'Add up to six steps')
         .optional(),
+      hideSeason: hidden,
+      seasonEyebrow: optionalText,
       seasonalBlocks: z
         .array(
           z.object({
@@ -519,14 +599,23 @@ export const CONTENT_TYPES: ContentType[] = [
           }),
         )
         .default([]),
+      hideFeatured: hidden,
+      featuredEyebrow: optionalText,
       featuredHeading: required('featured products heading'),
       products: list,
+      featuredAction: link.optional(),
+      hideNews: hidden,
+      newsEyebrow: optionalText,
       newsHeading: optionalText,
       newsIntro: optionalText,
+      newsAction: link.optional(),
+      hideSamples: hidden,
+      samplesEyebrow: optionalText,
       samplesHeading: optionalText,
       samplesText: optionalText,
       samplesPoints: z.array(z.string().trim().min(1)).optional(),
       samplesActions: z.array(link).max(2, 'Add up to two buttons').optional(),
+      hideClosing: hidden,
       closingHeading: optionalText,
       closingText: optionalText,
       closingActions: z.array(link).max(2, 'Add up to two buttons').optional(),
