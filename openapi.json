@@ -4953,6 +4953,441 @@
         ]
       }
     },
+    "/admin/products/{id}/as-shown": {
+      "get": {
+        "operationId": "ProductAdminController_asShown",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "handle": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "subtitle": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "brand": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "thumbnail": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string"
+                          },
+                          "alt": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "shows": {
+                            "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "option": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "option",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "alt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pageType": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "2",
+                        "3",
+                        "4",
+                        "1A",
+                        "1B"
+                      ]
+                    },
+                    "madeToMeasure": {
+                      "type": "boolean"
+                    },
+                    "sellOnline": {
+                      "type": "boolean"
+                    },
+                    "position": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Lower first when sorted by Recommended"
+                    },
+                    "offlineAction": {
+                      "type": "string",
+                      "enum": [
+                        "stockist",
+                        "installer",
+                        "showroom"
+                      ]
+                    },
+                    "measurements": {
+                      "nullable": true,
+                      "description": "The sizes and choices a made-to-measure product asks for; the price formula stays private",
+                      "type": "object",
+                      "properties": {
+                        "unit": {
+                          "type": "string",
+                          "enum": [
+                            "mm",
+                            "cm"
+                          ]
+                        },
+                        "dimensions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "min": {
+                                "type": "number"
+                              },
+                              "max": {
+                                "type": "number"
+                              },
+                              "step": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "label",
+                              "min",
+                              "max",
+                              "step"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "choices": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "answers": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "label",
+                              "answers"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "unit",
+                        "dimensions",
+                        "choices"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "leadTime": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "minDays": {
+                          "type": "number"
+                        },
+                        "maxDays": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "minDays",
+                        "maxDays"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "handle": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "handle",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "values"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "colourChoice": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "option": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "value": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "required": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "option",
+                        "value",
+                        "required"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "variants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "sku": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "barcode": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "options": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          },
+                          "pricePence": {
+                            "nullable": true,
+                            "description": "Including VAT; null means not for sale yet",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "wasPricePence": {
+                            "nullable": true,
+                            "description": "The price before a clearance markdown; null when it is not reduced",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "stock": {
+                            "type": "object",
+                            "properties": {
+                              "managed": {
+                                "type": "boolean",
+                                "description": "False means made to order: always available"
+                              },
+                              "quantity": {
+                                "nullable": true,
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "backorder": {
+                                "type": "boolean",
+                                "description": "Made to order once the stock runs out"
+                              }
+                            },
+                            "required": [
+                              "managed",
+                              "quantity",
+                              "backorder"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "coverageM2": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "weightKg": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "sku",
+                          "barcode",
+                          "options",
+                          "pricePence",
+                          "wasPricePence",
+                          "stock",
+                          "coverageM2",
+                          "weightKg"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "handle",
+                    "title",
+                    "subtitle",
+                    "brand",
+                    "description",
+                    "thumbnail",
+                    "images",
+                    "pageType",
+                    "madeToMeasure",
+                    "sellOnline",
+                    "position",
+                    "offlineAction",
+                    "measurements",
+                    "leadTime",
+                    "updatedAt",
+                    "categories",
+                    "options",
+                    "colourChoice",
+                    "variants"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "404": {
+            "description": "No such product"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: catalogue"
+        ]
+      }
+    },
     "/admin/catalogue/bespoke/price": {
       "post": {
         "operationId": "ProductAdminController_tryBespoke",

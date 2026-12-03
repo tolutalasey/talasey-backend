@@ -38,6 +38,8 @@ import {
 import { checkBespokeConfig, priceBespoke } from './bespoke/pricing.js';
 import { CategoryRepository } from './category.repository.js';
 import type { CatalogueProduct } from './product.js';
+import { storeProductSchema, type StoreProduct } from './catalogue.schemas.js';
+import { toStoreProduct } from './store-catalogue.service.js';
 import { ProductAdminService, type ProductResult } from './product-admin.service.js';
 
 function toAdminProduct(product: CatalogueProduct, problems: string[]): AdminProduct {
@@ -94,6 +96,16 @@ export class ProductAdminController {
       found.product,
       found.problems.map((problem) => problem.message),
     );
+  }
+
+  // The product as the shop would show it, published or not, for the editor's page preview.
+  @Get('products/:id/as-shown')
+  @Returns(storeProductSchema)
+  @Fails([404, 'No such product'])
+  async asShown(@ValidParam('id', z.uuid()) id: string): Promise<StoreProduct> {
+    const found = await this.products.find(id);
+    if (!found) throw new NotFoundException('No such product');
+    return toStoreProduct(found.product);
   }
 
   @Put('products/:id')
