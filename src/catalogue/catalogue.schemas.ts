@@ -12,6 +12,9 @@ const image = z.object({
     .object({ option: z.string(), value: z.string() })
     .nullish()
     .describe('The option this photo shows, such as Colour: Kandla Grey; empty suits every option'),
+  size: z.string().nullish().describe('The size it shows, such as 1800 × 300 mm; empty suits every size'),
+  finish: z.string().nullish().describe('The finish it shows; empty suits every finish'),
+  colour: z.string().nullish().describe('The colour it shows; empty suits every colour'),
 });
 const option = z.object({ title: z.string(), values: z.array(z.string()) });
 

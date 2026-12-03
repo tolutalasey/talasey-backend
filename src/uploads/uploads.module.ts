@@ -36,6 +36,6 @@ import { UploadsController } from './uploads.controller.js';
           : new LocalFileStorage(config.UPLOAD_DIR),
     },
   ],
-  exports: [FILE_STORAGE, MediaService],
+  exports: [FILE_STORAGE, MediaService, MediaRepository],
 })
 export class UploadsModule {}

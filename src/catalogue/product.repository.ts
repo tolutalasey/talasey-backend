@@ -193,8 +193,11 @@ export class ProductRepository {
     await executor.delete(productImages).where(eq(productImages.productId, id));
     if (state.images.length > 0) {
       await executor.insert(productImages).values(
-        state.images.map(({ shows, ...image }, rank) => ({
+        state.images.map(({ shows, size, finish, colour, ...image }, rank) => ({
           ...image,
+          size: size ?? null,
+          finish: finish ?? null,
+          colour: colour ?? null,
           showsOption: shows?.option ?? null,
           showsValue: shows?.value ?? null,
           productId: id,
@@ -256,6 +259,9 @@ function toProduct(
       height: number | null;
       showsOption: string | null;
       showsValue: string | null;
+      size: string | null;
+      finish: string | null;
+      colour: string | null;
     }[];
     colourImages: { colourId: string; size: string; finish: string; url: string; alt: string }[];
   },
@@ -288,13 +294,18 @@ function toProduct(
     attributes: row.attributes,
     pimSku: row.pimSku,
     variants: children.variants.map(({ productId: _product, ...variant }) => variant),
-    images: children.images.map(({ url, alt, width, height, showsOption, showsValue }) => ({
-      url,
-      alt,
-      width,
-      height,
-      shows: showsOption && showsValue ? { option: showsOption, value: showsValue } : null,
-    })),
+    images: children.images.map(
+      ({ url, alt, width, height, showsOption, showsValue, size, finish, colour }) => ({
+        url,
+        alt,
+        width,
+        height,
+        shows: showsOption && showsValue ? { option: showsOption, value: showsValue } : null,
+        size,
+        finish,
+        colour,
+      }),
+    ),
     colourImages: children.colourImages.map(({ colourId, size, finish, url, alt }) => ({
       colourId,
       size,

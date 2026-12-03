@@ -25,6 +25,9 @@ export interface ImageState {
   width?: number | null;
   height?: number | null;
   shows?: ImageShows | null;
+  size?: string | null;
+  finish?: string | null;
+  colour?: string | null;
 }
 
 export interface ColourImageState {

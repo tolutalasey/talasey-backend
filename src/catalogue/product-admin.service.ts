@@ -9,7 +9,7 @@ import { CatalogueChanges } from './catalogue-changes.service.js';
 import type { NewProduct, ProductInput } from './catalogue.schemas.js';
 import { ColourSetRepository } from './colour-sets/colour-set.repository.js';
 import { handleFor } from './import/master-sheet.js';
-import type { CatalogueProduct, ProductState } from './product.js';
+import type { CatalogueProduct, ImageState, ProductState } from './product.js';
 import { ProductRepository } from './product.repository.js';
 import { productProblems } from './rules/product-problems.js';
 import { checkSkus, type SkuProblem } from './rules/sku-checks.js';
@@ -123,6 +123,21 @@ export class ProductAdminService implements OnModuleInit {
               : randomUUID(),
         })),
       }),
+      actor,
+      { isNew: false },
+    );
+  }
+
+  // Adds one photo after the product's others, unless it already has one at that address.
+  addPhoto(id: string, image: ImageState, actor: Actor): Promise<ProductResult> {
+    return this.write(
+      id,
+      // Only called with a product that exists: write() stops first when it doesn't.
+      (current) => {
+        const own = current?.images ?? [];
+        const images = own.some((photo) => photo.url === image.url) ? own : [...own, image];
+        return { ...(current as ProductState), images };
+      },
       actor,
       { isNew: false },
     );

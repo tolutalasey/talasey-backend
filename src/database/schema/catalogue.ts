@@ -123,6 +123,11 @@ export const productImages = pgTable(
     // The option this photo shows, such as Colour: Kandla Grey; null when it suits every option.
     showsOption: text('shows_option'),
     showsValue: text('shows_value'),
+    // The size, finish and colour a photo shows, such as one screen in one powder coat colour;
+    // each left empty suits every choice.
+    size: text('size'),
+    finish: text('finish'),
+    colour: text('colour'),
     rank: integer('rank').notNull().default(0),
   },
   (table) => [index('product_image_product_idx').on(table.productId)],
