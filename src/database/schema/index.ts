@@ -9,3 +9,4 @@ export * from './stock-alerts.js';
 export * from './promotions.js';
 export * from './enquiries.js';
 export * from './assistant.js';
+export * from './media.js';

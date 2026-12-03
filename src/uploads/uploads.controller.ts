@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import {
   Controller,
   Get,
@@ -18,19 +17,20 @@ import { CurrentStaff, StaffOnly } from '../auth/staff.guard.js';
 import type { StaffUser } from '../auth/staff-user.repository.js';
 import { Fails, Returns, ValidParam } from '../common/contract.js';
 import { FILE_STORAGE, type FileStorage } from './file-storage.js';
-import { imageInfo } from './image-size.js';
+import { mediaUrl } from '../media/media-file.js';
+import { MediaService } from '../media/media.service.js';
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
 
 const uploadedSchema = z.object({
-  url: z.string().describe('Where the site loads it from, like /uploads/2026/11/abc.jpg'),
+  url: z.string().describe('Where the site loads it from, like /media/<id>/patio.jpg'),
   width: z.number().int(),
   height: z.number().int(),
 });
 
 const uploadedDocumentSchema = z.object({
-  url: z.string().describe('Where the site loads it from, like /uploads/abc.pdf'),
+  url: z.string().describe('Where the site loads it from, like /media/<id>/fitting-guide.pdf'),
   bytes: z.number().int(),
 });
 
@@ -41,7 +41,6 @@ const CONTENT_TYPES: Record<string, string> = {
   pdf: 'application/pdf',
 };
 
-const isPdf = (bytes: Buffer) => bytes.subarray(0, 5).toString('latin1') === '%PDF-';
 const fileBody = {
   schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } },
 };
@@ -49,7 +48,10 @@ const fileBody = {
 @ApiTags('uploads')
 @Controller()
 export class UploadsController {
-  constructor(@Inject(FILE_STORAGE) private readonly storage: FileStorage) {}
+  constructor(
+    @Inject(FILE_STORAGE) private readonly storage: FileStorage,
+    private readonly media: MediaService,
+  ) {}
 
   @Post('admin/uploads')
   @StaffOnly('uploads')
@@ -59,14 +61,18 @@ export class UploadsController {
   @Returns(uploadedSchema, 201)
   @Fails([422, 'Not a JPEG, PNG or WebP photo'], [413, 'Bigger than 10 MB'])
   async upload(
-    @UploadedFile() file: { buffer: Buffer } | undefined,
-    @CurrentStaff() _user: StaffUser,
+    @UploadedFile() file: { buffer: Buffer; originalname?: string } | undefined,
+    @CurrentStaff() user: StaffUser,
   ): Promise<z.infer<typeof uploadedSchema>> {
-    const info = file && imageInfo(file.buffer);
-    if (!file || !info) throw new UnprocessableEntityException('Choose a JPEG, PNG or WebP photo');
-    const name = `${randomUUID()}.${info.extension}`;
-    await this.storage.save(name, file.buffer, info.contentType);
-    return { url: `/uploads/${name}`, width: info.width, height: info.height };
+    const added =
+      file && (await this.media.add(file.buffer, file.originalname, user, { kind: 'photo' }));
+    if (added?.status !== 'saved')
+      throw new UnprocessableEntityException('Choose a JPEG, PNG or WebP photo');
+    return {
+      url: mediaUrl(added.file),
+      width: added.file.width ?? 0,
+      height: added.file.height ?? 0,
+    };
   }
 
   @Post('admin/uploads/documents')
@@ -77,13 +83,13 @@ export class UploadsController {
   @Returns(uploadedDocumentSchema, 201)
   @Fails([422, 'Not a PDF'], [413, 'Bigger than 25 MB'])
   async uploadDocument(
-    @UploadedFile() file: { buffer: Buffer } | undefined,
-    @CurrentStaff() _user: StaffUser,
+    @UploadedFile() file: { buffer: Buffer; originalname?: string } | undefined,
+    @CurrentStaff() user: StaffUser,
   ): Promise<z.infer<typeof uploadedDocumentSchema>> {
-    if (!file || !isPdf(file.buffer)) throw new UnprocessableEntityException('Choose a PDF');
-    const name = `${randomUUID()}.pdf`;
-    await this.storage.save(name, file.buffer, 'application/pdf');
-    return { url: `/uploads/${name}`, bytes: file.buffer.length };
+    const added =
+      file && (await this.media.add(file.buffer, file.originalname, user, { kind: 'document' }));
+    if (added?.status !== 'saved') throw new UnprocessableEntityException('Choose a PDF');
+    return { url: mediaUrl(added.file), bytes: added.file.bytes };
   }
 
   @Get('uploads/:name')

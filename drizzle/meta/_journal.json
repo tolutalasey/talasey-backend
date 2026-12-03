@@ -127,6 +127,13 @@
       "when": 1796294261007,
       "tag": "0017_variant_was_price",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796314589706,
+      "tag": "0018_media_library",
+      "breakpoints": true
     }
   ]
 }

@@ -151,6 +151,41 @@ export class ContentService implements OnModuleInit {
     });
   }
 
+  // Swaps addresses in every entry, draft and live copy alike, without changing what is
+  // published: used when files move into the media library. Returns how many entries changed.
+  async replaceText(swaps: Map<string, string>, editor: Editor): Promise<number> {
+    const swap = (data: Record<string, unknown>) => {
+      let text = JSON.stringify(data);
+      for (const [from, to] of swaps) text = text.split(from).join(to);
+      return JSON.parse(text) as Record<string, unknown>;
+    };
+    const mentions = (data: Record<string, unknown> | null) =>
+      data !== null && [...swaps.keys()].some((from) => JSON.stringify(data).includes(from));
+    let changed = 0;
+    for (const document of await this.documents.list()) {
+      if (!mentions(document.draft) && !mentions(document.published)) continue;
+      const result = await this.change(document.id, editor, (current) => ({
+        state: {
+          ...this.stateOf(current),
+          draft: swap(current.draft),
+          published: current.published && swap(current.published),
+        },
+        published: current.published !== null,
+      }));
+      if (result.status === 'saved') changed++;
+    }
+    return changed;
+  }
+
+  // The entries that mention some text, like a file's address.
+  async mentioning(text: string) {
+    return (await this.documents.list()).filter((document) =>
+      [document.draft, document.published].some(
+        (data) => data !== null && JSON.stringify(data).includes(text),
+      ),
+    );
+  }
+
   private async change(
     id: string,
     editor: Editor,

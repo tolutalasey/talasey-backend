@@ -1,4 +1,9 @@
 import { Module } from '@nestjs/common';
+import { ContentModule } from '../content/content.module.js';
+import { MediaController } from '../media/media.controller.js';
+import { MediaRepository } from '../media/media.repository.js';
+import { MediaService } from '../media/media.service.js';
+import { OldSiteFilesService } from '../media/old-site-files.service.js';
 import { APP_CONFIG } from '../config/config.module.js';
 import type { AppConfig } from '../config/config.schema.js';
 import { FILE_STORAGE } from './file-storage.js';
@@ -6,9 +11,14 @@ import { LocalFileStorage } from './local-file-storage.js';
 import { R2FileStorage } from './r2-file-storage.js';
 import { UploadsController } from './uploads.controller.js';
 
+// Uploads and the media library share the file storage.
 @Module({
-  controllers: [UploadsController],
+  imports: [ContentModule],
+  controllers: [UploadsController, MediaController],
   providers: [
+    MediaRepository,
+    MediaService,
+    OldSiteFilesService,
     {
       provide: FILE_STORAGE,
       inject: [APP_CONFIG],
@@ -26,6 +36,6 @@ import { UploadsController } from './uploads.controller.js';
           : new LocalFileStorage(config.UPLOAD_DIR),
     },
   ],
-  exports: [FILE_STORAGE],
+  exports: [FILE_STORAGE, MediaService],
 })
 export class UploadsModule {}
