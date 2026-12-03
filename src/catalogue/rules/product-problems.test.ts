@@ -34,6 +34,7 @@ const product: ProductState = {
       title: '600 × 600 mm',
       options: { Size: '600 × 600 mm' },
       pricePence: 8999,
+      wasPricePence: null,
       weightKg: 70,
       coverageM2: 1.44,
       stockQuantity: 12,

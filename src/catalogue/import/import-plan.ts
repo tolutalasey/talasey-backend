@@ -7,6 +7,7 @@ export interface ExistingVariant {
   title: string;
   weightKg: number | null;
   priceIncVat: number | null;
+  wasPriceIncVat?: number | null;
   options: Record<string, string>;
 }
 
@@ -37,6 +38,7 @@ export interface VariantChange {
   weight: number | null;
   // Left out when the sheet has no price, so a price set in the admin is kept.
   priceIncVat?: number;
+  wasPriceIncVat?: number | null;
 }
 
 export interface ProductChange {
@@ -96,8 +98,15 @@ function variantChange(
 ): VariantChange | null {
   const title = keepTitle ? existing.title : variant.title;
   const priceChanged = variant.priceIncVat !== null && variant.priceIncVat !== existing.priceIncVat;
+  const wasChanged =
+    variant.priceIncVat !== null &&
+    variant.wasPriceIncVat !== undefined &&
+    variant.wasPriceIncVat !== (existing.wasPriceIncVat ?? null);
   const changed =
-    title !== existing.title || variant.weightKg !== existing.weightKg || priceChanged;
+    title !== existing.title ||
+    variant.weightKg !== existing.weightKg ||
+    priceChanged ||
+    wasChanged;
   if (!changed) return null;
   return {
     id: existing.id,
@@ -105,6 +114,7 @@ function variantChange(
     title,
     weight: variant.weightKg,
     ...(priceChanged && { priceIncVat: variant.priceIncVat as number }),
+    ...(wasChanged && { wasPriceIncVat: variant.wasPriceIncVat ?? null }),
   };
 }
 

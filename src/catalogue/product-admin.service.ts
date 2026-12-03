@@ -93,6 +93,7 @@ export class ProductAdminService implements OnModuleInit {
           title: input.title,
           options: {},
           pricePence: null,
+          wasPricePence: null,
           weightKg: null,
           coverageM2: null,
           stockQuantity: 0,

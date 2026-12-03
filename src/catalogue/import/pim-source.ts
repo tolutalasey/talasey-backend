@@ -3,6 +3,8 @@ export interface PimVariant {
   title: string;
   options: Record<string, string>;
   priceIncVat: number | null;
+  // The Regular price when a lower Sale price is set, so the option shows as reduced.
+  wasPriceIncVat?: number | null;
   weightKg: number | null;
 }
 

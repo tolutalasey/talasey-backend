@@ -94,11 +94,14 @@ function productFrom(row: SheetRow, variants: PimVariant[]): PimProduct {
 }
 
 function variantFrom(row: SheetRow, title: string, options: Record<string, string>): PimVariant {
+  const regular = money(row['Regular price'] ?? null);
+  const sale = money(row['Sale price'] ?? null);
   return {
     sku: required(row, 'SKU'),
     title,
     options,
-    priceIncVat: money(row['Sale price'] ?? row['Regular price'] ?? null),
+    priceIncVat: sale ?? regular,
+    wasPriceIncVat: sale !== null && regular !== null && regular > sale ? regular : null,
     weightKg: number(row['Weight (kg)'] ?? null),
   };
 }

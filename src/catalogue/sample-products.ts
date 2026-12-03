@@ -43,6 +43,7 @@ const variant = (fields: Partial<VariantState> & Pick<VariantState, 'sku' | 'tit
   id: randomUUID(),
   options: {},
   pricePence: null,
+  wasPricePence: null,
   weightKg: null,
   coverageM2: null,
   stockQuantity: 0,

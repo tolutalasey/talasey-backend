@@ -62,6 +62,7 @@ function newVariant(variant: PimVariant, product: PimProduct): VariantState {
     title: variant.title,
     options: hasVariants(product) ? variant.options : {},
     pricePence: pence(variant.priceIncVat),
+    wasPricePence: pence(variant.wasPriceIncVat ?? null),
     weightKg: variant.weightKg,
     coverageM2: null,
     stockQuantity: 0,
@@ -208,6 +209,9 @@ export class CatalogueImporter {
               title: update.title,
               weightKg: update.weight,
               ...(update.priceIncVat !== undefined && { pricePence: pence(update.priceIncVat) }),
+              ...(update.wasPriceIncVat !== undefined && {
+                wasPricePence: pence(update.wasPriceIncVat),
+              }),
             };
           }),
           ...change.newVariants.map((variant) => newVariant(variant, change.source)),
@@ -330,6 +334,7 @@ export class CatalogueImporter {
         title: variant.title,
         weightKg: variant.weightKg,
         priceIncVat: pounds(variant.pricePence),
+        wasPriceIncVat: pounds(variant.wasPricePence),
         options: variant.options,
       })),
     }));

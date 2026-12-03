@@ -69,6 +69,12 @@ export function productProblems(product: ProductState, colourIds: Set<string>): 
     if (variant.pricePence !== null && variant.pricePence < 0) {
       problems.push(`${name} has a price below zero`);
     }
+    if (variant.wasPricePence !== null) {
+      if (variant.pricePence === null) problems.push(`${name} has a was price but no price`);
+      else if (variant.wasPricePence <= variant.pricePence) {
+        problems.push(`${name}'s was price must be higher than its price`);
+      }
+    }
     for (const [option, value] of Object.entries(variant.options)) {
       if (!optionValues.get(option)?.includes(value)) {
         problems.push(`${name} uses ${option}: ${value}, which the product doesn't offer`);

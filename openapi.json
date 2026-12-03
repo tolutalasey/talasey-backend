@@ -2491,6 +2491,13 @@
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
                             },
+                            "wasPricePence": {
+                              "nullable": true,
+                              "description": "The price before a clearance markdown; null when it is not reduced",
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
                             "stock": {
                               "type": "object",
                               "properties": {
@@ -2532,6 +2539,7 @@
                             "barcode",
                             "options",
                             "pricePence",
+                            "wasPricePence",
                             "stock",
                             "coverageM2",
                             "weightKg"
@@ -2905,6 +2913,13 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "wasPricePence": {
+                            "nullable": true,
+                            "description": "The price before a clearance markdown; null when it is not reduced",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "stock": {
                             "type": "object",
                             "properties": {
@@ -2946,6 +2961,7 @@
                           "barcode",
                           "options",
                           "pricePence",
+                          "wasPricePence",
                           "stock",
                           "coverageM2",
                           "weightKg"
@@ -3449,6 +3465,14 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "wasPricePence": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
                           "weightKg": {
                             "nullable": true,
                             "type": "number",
@@ -3480,6 +3504,7 @@
                           "title",
                           "options",
                           "pricePence",
+                          "wasPricePence",
                           "weightKg",
                           "coverageM2",
                           "stockQuantity",
@@ -3863,6 +3888,14 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "wasPricePence": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
                           "weightKg": {
                             "nullable": true,
                             "type": "number",
@@ -3894,6 +3927,7 @@
                           "title",
                           "options",
                           "pricePence",
+                          "wasPricePence",
                           "weightKg",
                           "coverageM2",
                           "stockQuantity",
@@ -4274,6 +4308,14 @@
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
                         },
+                        "wasPricePence": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        },
                         "weightKg": {
                           "nullable": true,
                           "type": "number",
@@ -4610,6 +4652,14 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "wasPricePence": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
                           "weightKg": {
                             "nullable": true,
                             "type": "number",
@@ -4641,6 +4691,7 @@
                           "title",
                           "options",
                           "pricePence",
+                          "wasPricePence",
                           "weightKg",
                           "coverageM2",
                           "stockQuantity",

@@ -95,6 +95,8 @@ export const variants = pgTable(
     options: jsonb('options').$type<Record<string, string>>().notNull().default({}),
     // Including VAT, in pence. Null until someone prices it; unpriced variants can't be bought.
     pricePence: integer('price_pence'),
+    // The price before a clearance markdown, including VAT; null when it isn't reduced.
+    wasPricePence: integer('was_price_pence'),
     weightKg: doublePrecision('weight_kg'),
     coverageM2: doublePrecision('coverage_m2'),
     stockQuantity: integer('stock_quantity').notNull().default(0),

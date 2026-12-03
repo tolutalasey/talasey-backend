@@ -7,6 +7,7 @@ export interface VariantState {
   title: string;
   options: Record<string, string>;
   pricePence: number | null;
+  wasPricePence: number | null;
   weightKg: number | null;
   coverageM2: number | null;
   stockQuantity: number;

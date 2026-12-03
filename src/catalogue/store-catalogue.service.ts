@@ -68,6 +68,7 @@ export function toStoreProduct(product: CatalogueProduct): StoreProduct {
       barcode: variant.barcode,
       options: variant.options,
       pricePence: variant.pricePence,
+      wasPricePence: variant.wasPricePence,
       stock: {
         managed,
         quantity: managed ? variant.stockQuantity : null,

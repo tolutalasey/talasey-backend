@@ -20,6 +20,7 @@ const BASE_HEADINGS = [
   'Categories',
   'Parent',
   'Regular price',
+  'Sale price',
   'Weight (kg)',
 ] as const;
 
@@ -45,6 +46,10 @@ function categoryPaths(categories: CategoryRow[]): Map<string, string> {
 }
 
 const pounds = (pence: number | null) => (pence === null ? null : pence / 100);
+const prices = (variant: { pricePence: number | null; wasPricePence: number | null }) =>
+  variant.wasPricePence === null
+    ? { 'Regular price': pounds(variant.pricePence) }
+    : { 'Regular price': pounds(variant.wasPricePence), 'Sale price': pounds(variant.pricePence) };
 const optionTitles = (product: CatalogueProduct) =>
   product.options.slice(0, MAX_OPTIONS).map((option) => option.title);
 const isSimple = (product: CatalogueProduct) =>
@@ -99,7 +104,7 @@ export function masterSheetExport(
           ...shared,
           Type: 'simple',
           SKU: variant?.sku,
-          'Regular price': pounds(variant?.pricePence ?? null),
+          ...(variant && prices(variant)),
           'Weight (kg)': variant?.weightKg,
         }),
       );
@@ -131,7 +136,7 @@ export function masterSheetExport(
           SKU: variant.sku,
           Published: shared.Published,
           Parent: parentSku,
-          'Regular price': pounds(variant.pricePence),
+          ...prices(variant),
           'Weight (kg)': variant.weightKg,
           ...Object.fromEntries(
             titles.flatMap((title, index) => [

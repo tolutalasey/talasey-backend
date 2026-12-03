@@ -22,6 +22,11 @@ export const storeVariantSchema = z.object({
   barcode: z.string().nullable(),
   options: z.record(z.string(), z.string()),
   pricePence: z.number().int().nullable().describe('Including VAT; null means not for sale yet'),
+  wasPricePence: z
+    .number()
+    .int()
+    .nullable()
+    .describe('The price before a clearance markdown; null when it is not reduced'),
   stock: z.object({
     managed: z.boolean().describe('False means made to order: always available'),
     quantity: z.number().int().nullable(),
@@ -102,6 +107,7 @@ const variantInput = z.object({
   title: z.string().trim(),
   options: z.record(z.string(), z.string()).default({}),
   pricePence: z.number().int().nullable(),
+  wasPricePence: z.number().int().positive().nullable().default(null),
   weightKg: z.number().positive().nullable(),
   coverageM2: z.number().positive().nullable(),
   stockQuantity: z.number().int().min(0).default(0),

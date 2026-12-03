@@ -31,6 +31,7 @@ const variantColumns = {
   title: variants.title,
   options: variants.options,
   pricePence: variants.pricePence,
+  wasPricePence: variants.wasPricePence,
   weightKg: variants.weightKg,
   coverageM2: variants.coverageM2,
   stockQuantity: variants.stockQuantity,

@@ -1,0 +1,1 @@
+ALTER TABLE "variant" ADD COLUMN "was_price_pence" integer;
