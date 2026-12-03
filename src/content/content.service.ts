@@ -56,7 +56,7 @@ export class ContentService implements OnModuleInit {
     });
   }
 
-  list(type: string) {
+  list(type?: string) {
     return this.documents.list(type);
   }
 

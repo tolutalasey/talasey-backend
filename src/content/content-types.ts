@@ -1052,7 +1052,13 @@ export const CONTENT_TYPES: ContentType[] = [
     fields: [
       { name: 'name', label: 'Name', kind: 'text' },
       slugField,
-      { name: 'kind', label: 'Kind', kind: 'select', options: ['range', 'category'] },
+      {
+        name: 'kind',
+        label: 'Page level',
+        kind: 'select',
+        options: ['range', 'category'],
+        help: 'category: a top-level page like Paving or Decking. range: a page inside a category, like Porcelain paving',
+      },
       { name: 'h1', label: 'Main heading', kind: 'text' },
       { name: 'intro', label: 'Introduction', kind: 'textarea' },
       {

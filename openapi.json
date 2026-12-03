@@ -3217,6 +3217,15 @@
                           "1B"
                         ]
                       },
+                      "sellOnline": {
+                        "type": "boolean"
+                      },
+                      "categoryId": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
                       "variantCount": {
                         "type": "integer",
                         "minimum": -9007199254740991,
@@ -3255,6 +3264,8 @@
                       "title",
                       "published",
                       "pageType",
+                      "sellOnline",
+                      "categoryId",
                       "variantCount",
                       "priceFromPence",
                       "unpriced",
@@ -14588,9 +14599,10 @@
         "parameters": [
           {
             "name": "type",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
+              "description": "Leave out to list every document, for finding a page",
               "type": "string"
             }
           }
@@ -14627,6 +14639,11 @@
                           "changed"
                         ]
                       },
+                      "kind": {
+                        "nullable": true,
+                        "description": "The draft's own kind field, like category or range on range pages",
+                        "type": "string"
+                      },
                       "updatedBy": {
                         "type": "string"
                       },
@@ -14642,6 +14659,7 @@
                       "key",
                       "title",
                       "status",
+                      "kind",
                       "updatedBy",
                       "updatedAt"
                     ],
@@ -14723,6 +14741,11 @@
                         "changed"
                       ]
                     },
+                    "kind": {
+                      "nullable": true,
+                      "description": "The draft's own kind field, like category or range on range pages",
+                      "type": "string"
+                    },
                     "updatedBy": {
                       "type": "string"
                     },
@@ -14767,6 +14790,7 @@
                     "key",
                     "title",
                     "status",
+                    "kind",
                     "updatedBy",
                     "updatedAt",
                     "draft",
@@ -14847,6 +14871,11 @@
                         "changed"
                       ]
                     },
+                    "kind": {
+                      "nullable": true,
+                      "description": "The draft's own kind field, like category or range on range pages",
+                      "type": "string"
+                    },
                     "updatedBy": {
                       "type": "string"
                     },
@@ -14891,6 +14920,7 @@
                     "key",
                     "title",
                     "status",
+                    "kind",
                     "updatedBy",
                     "updatedAt",
                     "draft",
@@ -14985,6 +15015,11 @@
                         "changed"
                       ]
                     },
+                    "kind": {
+                      "nullable": true,
+                      "description": "The draft's own kind field, like category or range on range pages",
+                      "type": "string"
+                    },
                     "updatedBy": {
                       "type": "string"
                     },
@@ -15029,6 +15064,7 @@
                     "key",
                     "title",
                     "status",
+                    "kind",
                     "updatedBy",
                     "updatedAt",
                     "draft",
@@ -15252,6 +15288,11 @@
                         "changed"
                       ]
                     },
+                    "kind": {
+                      "nullable": true,
+                      "description": "The draft's own kind field, like category or range on range pages",
+                      "type": "string"
+                    },
                     "updatedBy": {
                       "type": "string"
                     },
@@ -15296,6 +15337,7 @@
                     "key",
                     "title",
                     "status",
+                    "kind",
                     "updatedBy",
                     "updatedAt",
                     "draft",
@@ -15373,6 +15415,11 @@
                         "changed"
                       ]
                     },
+                    "kind": {
+                      "nullable": true,
+                      "description": "The draft's own kind field, like category or range on range pages",
+                      "type": "string"
+                    },
                     "updatedBy": {
                       "type": "string"
                     },
@@ -15417,6 +15464,7 @@
                     "key",
                     "title",
                     "status",
+                    "kind",
                     "updatedBy",
                     "updatedAt",
                     "draft",

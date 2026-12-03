@@ -75,6 +75,8 @@ export interface ProductSummary {
   title: string;
   published: boolean;
   pageType: PageType | null;
+  sellOnline: boolean;
+  categoryId: string | null;
   variantCount: number;
   priceFromPence: number | null;
   unpriced: number;

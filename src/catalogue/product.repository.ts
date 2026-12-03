@@ -133,6 +133,8 @@ export class ProductRepository {
         title: products.title,
         published: products.published,
         pageType: products.pageType,
+        sellOnline: products.sellOnline,
+        categoryId: products.categoryId,
         updatedAt: products.updatedAt,
         variantCount: sql<number>`count(${variants.id})::int`,
         priceFromPence: sql<number | null>`min(${variants.pricePence})`,

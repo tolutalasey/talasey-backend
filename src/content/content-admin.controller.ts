@@ -48,12 +48,18 @@ const titleOf = (document: ContentDocument) =>
       document.key,
   );
 
+const kindOf = (data: unknown) => {
+  const kind = (data as { kind?: unknown } | null)?.kind;
+  return typeof kind === 'string' ? kind : null;
+};
+
 const summary = (document: ContentDocument) => ({
   id: document.id,
   type: document.type,
   key: document.key,
   title: titleOf(document),
   status: document.status,
+  kind: kindOf(document.draft),
   updatedBy: document.updatedBy,
   updatedAt: document.updatedAt.toISOString(),
 });

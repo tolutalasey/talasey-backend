@@ -165,6 +165,8 @@ export const productSummarySchema = z.object({
   title: z.string(),
   published: z.boolean(),
   pageType: z.enum(PAGE_TYPES).nullable(),
+  sellOnline: z.boolean(),
+  categoryId: z.uuid().nullable(),
   variantCount: z.number().int(),
   priceFromPence: z.number().int().nullable(),
   unpriced: z.number().int(),

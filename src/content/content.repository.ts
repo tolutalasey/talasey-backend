@@ -11,12 +11,12 @@ export type ContentState = Pick<ContentDocument, 'type' | 'key' | 'draft' | 'pub
 export class ContentRepository {
   constructor(@Inject(DATABASE) private readonly db: Database) {}
 
-  list(type: string): Promise<ContentDocument[]> {
+  list(type?: string): Promise<ContentDocument[]> {
     return this.db
       .select()
       .from(contentDocuments)
-      .where(eq(contentDocuments.type, type))
-      .orderBy(asc(contentDocuments.key));
+      .where(type ? eq(contentDocuments.type, type) : undefined)
+      .orderBy(asc(contentDocuments.type), asc(contentDocuments.key));
   }
 
   async find(id: string, executor: Executor = this.db): Promise<ContentDocument | null> {

@@ -17,6 +17,10 @@ export const contentSummarySchema = z.object({
   key: z.string(),
   title: z.string(),
   status: z.enum(['draft', 'published', 'changed']),
+  kind: z
+    .string()
+    .nullable()
+    .describe("The draft's own kind field, like category or range on range pages"),
   updatedBy: z.string(),
   updatedAt: z.iso.datetime(),
 });
@@ -38,7 +42,9 @@ export const contentPreviewSchema = z.object({
 
 export const newContentSchema = z.object({ type: z.string(), data });
 export const contentDraftSchema = z.object({ data });
-export const contentListQuerySchema = z.object({ type: z.string() });
+export const contentListQuerySchema = z.object({
+  type: z.string().optional().describe('Leave out to list every document, for finding a page'),
+});
 
 export type ContentDocumentDto = z.infer<typeof contentDocumentSchema>;
 
