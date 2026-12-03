@@ -34,6 +34,7 @@ describe('toSnapshot', () => {
       title: '1800 × 300 mm / Weathered Steel',
       options: { Size: '1800 × 300 mm', Finish: 'Weathered Steel' },
       priceIncVat: 79.99,
+      wasPriceIncVat: null,
       weightKg: null,
     });
   });

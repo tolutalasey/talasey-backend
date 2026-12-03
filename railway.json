@@ -4,7 +4,7 @@
     "buildCommand": "npm ci && npm run build"
   },
   "deploy": {
-    "startCommand": "npm run start",
+    "startCommand": "node --env-file-if-exists=.env dist/main.js",
     "preDeployCommand": ["npm run db:migrate"],
     "healthcheckPath": "/health"
   }

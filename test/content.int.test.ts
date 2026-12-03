@@ -157,7 +157,7 @@ describe.skipIf(!databaseUrl)('content and publishing', () => {
     expect(body).toMatchObject({
       width: 32,
       height: 16,
-      url: expect.stringMatching(/^\/uploads\/.+\.png$/),
+      url: expect.stringMatching(/^\/media\/[0-9a-f-]{36}\/path\.png$/),
     });
     await http().get(body.url).expect(200).expect('content-type', 'image/png');
 

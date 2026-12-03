@@ -12,6 +12,17 @@ const app = configureApp(
   await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true }),
 );
 
+// On a new deploy Railway asks the old server to stop. It finishes open requests, closes its
+// connections and exits without an error, so the old deploy is not reported as crashed.
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.once(signal, () => {
+    void app.close().then(
+      () => process.exit(0),
+      () => process.exit(1),
+    );
+  });
+}
+
 const config = app.get<AppConfig>(APP_CONFIG);
 if (config.NODE_ENV !== 'production') {
   SwaggerModule.setup('docs', app, createOpenApiDocument(app));
