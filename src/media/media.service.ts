@@ -10,7 +10,7 @@ import { ContentService } from '../content/content.service.js';
 import { contentType } from '../content/content-types.js';
 import { FILE_STORAGE, type FileStorage } from '../uploads/file-storage.js';
 import { factsOf, mediaUrl, nameFrom, type MediaKind } from './media-file.js';
-import { MediaRepository, type MediaRow } from './media.repository.js';
+import { MediaRepository, type MediaQuery, type MediaRow } from './media.repository.js';
 
 export interface MediaUse {
   label: string;
@@ -101,8 +101,8 @@ export class MediaService implements OnModuleInit {
     });
   }
 
-  list(search?: string, kind?: MediaKind) {
-    return this.files.list(search, kind);
+  list(query: MediaQuery) {
+    return this.files.list(query);
   }
 
   find(id: string) {
@@ -113,7 +113,7 @@ export class MediaService implements OnModuleInit {
     bytes: Buffer,
     fileName: string | undefined,
     editor: Actor,
-    { kind, sourceUrl }: { kind?: MediaKind; sourceUrl?: string } = {},
+    { kind, sourceUrl, folderId }: { kind?: MediaKind; sourceUrl?: string; folderId?: string } = {},
   ): Promise<MediaOutcome> {
     const facts = factsOf(bytes);
     if (!facts || (kind && facts.kind !== kind)) {
@@ -133,6 +133,7 @@ export class MediaService implements OnModuleInit {
       width: facts.width,
       height: facts.height,
       sourceUrl: sourceUrl ?? null,
+      folderId: folderId ?? null,
       updatedBy: editor.name,
     });
     await this.log(editor, file.id, null, file);

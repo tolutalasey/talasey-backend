@@ -43,6 +43,7 @@ const mediaSchema = z.object({
   width: z.number().int().nullable(),
   height: z.number().int().nullable(),
   sourceUrl: z.string().nullable().describe('Where it was copied from on the current site'),
+  folderId: z.uuid().nullable(),
   updatedAt: z.iso.datetime(),
   updatedBy: z.string(),
 });
@@ -54,6 +55,10 @@ const mediaDetailSchema = mediaSchema.extend({
 const listQuerySchema = z.object({
   search: z.string().trim().optional(),
   kind: z.enum(['photo', 'document']).optional(),
+  folder: z
+    .union([z.uuid(), z.literal('none')])
+    .optional()
+    .describe('A folder, or "none" for files in no folder; leave out for every file'),
 });
 
 const renameSchema = z.object({ name: z.string().trim().min(1, 'Give the file a name').max(120) });
@@ -73,7 +78,11 @@ const oldSiteProgressSchema = z.object({
 const fileBody = {
   schema: {
     type: 'object',
-    properties: { file: { type: 'string', format: 'binary' }, name: { type: 'string' } },
+    properties: {
+      file: { type: 'string', format: 'binary' },
+      name: { type: 'string' },
+      folderId: { type: 'string', format: 'uuid' },
+    },
   },
 };
 
@@ -86,6 +95,7 @@ const dto = (file: MediaRow): z.infer<typeof mediaSchema> => ({
   width: file.width,
   height: file.height,
   sourceUrl: file.sourceUrl,
+  folderId: file.folderId,
   updatedAt: file.updatedAt.toISOString(),
   updatedBy: file.updatedBy,
 });
@@ -111,7 +121,9 @@ export class MediaController {
   @AcceptsQuery(listQuerySchema)
   @Returns(z.array(mediaSchema))
   async list(@ValidQuery(listQuerySchema) query: z.infer<typeof listQuerySchema>) {
-    return (await this.media.list(query.search, query.kind)).map(dto);
+    const { search, kind, folder } = query;
+    const folderId = folder === 'none' ? null : folder;
+    return (await this.media.list({ search, kind, folderId })).map(dto);
   }
 
   @Post('admin/media')
@@ -124,10 +136,16 @@ export class MediaController {
   async add(
     @UploadedFile() file: Upload,
     @Body('name') name: string | undefined,
+    @Body('folderId') folderId: string | undefined,
     @CurrentStaff() user: StaffUser,
   ) {
     if (!file) throw new UnprocessableEntityException('Choose a photo or a PDF');
-    const added = saved(await this.media.add(file.buffer, name?.trim() || file.originalname, user));
+    const folder = z.uuid().safeParse(folderId).data;
+    const added = saved(
+      await this.media.add(file.buffer, name?.trim() || file.originalname, user, {
+        folderId: folder,
+      }),
+    );
     return dto(added);
   }
 

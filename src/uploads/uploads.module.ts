@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ContentModule } from '../content/content.module.js';
+import { MediaFoldersController } from '../media/media-folders.controller.js';
+import { MediaFoldersRepository } from '../media/media-folders.repository.js';
+import { MediaFoldersService } from '../media/media-folders.service.js';
 import { MediaController } from '../media/media.controller.js';
 import { MediaRepository } from '../media/media.repository.js';
 import { MediaService } from '../media/media.service.js';
@@ -14,10 +17,12 @@ import { UploadsController } from './uploads.controller.js';
 // Uploads and the media library share the file storage.
 @Module({
   imports: [ContentModule],
-  controllers: [UploadsController, MediaController],
+  controllers: [UploadsController, MediaController, MediaFoldersController],
   providers: [
     MediaRepository,
     MediaService,
+    MediaFoldersRepository,
+    MediaFoldersService,
     OldSiteFilesService,
     {
       provide: FILE_STORAGE,
