@@ -9,7 +9,15 @@ import { mediaFiles } from '../database/schema/index.js';
 import { ContentService } from '../content/content.service.js';
 import { contentType } from '../content/content-types.js';
 import { FILE_STORAGE, type FileStorage } from '../uploads/file-storage.js';
-import { factsOf, mediaUrl, nameFrom, type MediaKind } from './media-file.js';
+import {
+  extensionOf,
+  factsOf,
+  mediaUrl,
+  nameFrom,
+  type FileFacts,
+  type MediaKind,
+} from './media-file.js';
+import { optimisePhoto, type PhotoFormat } from './optimise-photo.js';
 import { MediaRepository, type MediaQuery, type MediaRow } from './media.repository.js';
 
 export interface MediaUse {
@@ -51,6 +59,19 @@ const stateOf = (file: MediaRow): MediaState => ({
   sourceUrl: file.sourceUrl,
   updatedBy: file.updatedBy,
 });
+
+interface Stored {
+  bytes: Buffer;
+  contentType: string;
+  width: number | null;
+  height: number | null;
+}
+
+// Photos are shrunk and compressed before they are kept; PDFs are kept as they are.
+async function storable(bytes: Buffer, facts: FileFacts, format?: PhotoFormat): Promise<Stored> {
+  if (facts.kind !== 'photo') return { bytes, ...facts };
+  return optimisePhoto(bytes, format);
+}
 
 const KIND_TEXT: Record<MediaKind, string> = {
   photo: 'a JPEG, PNG or WebP photo',
@@ -122,16 +143,17 @@ export class MediaService implements OnModuleInit {
         problem: `Choose ${kind ? KIND_TEXT[kind] : 'a photo or a PDF'}`,
       };
     }
-    const path = `media/${randomUUID()}.${facts.extension}`;
-    await this.storage.save(path, bytes, facts.contentType);
+    const kept = await storable(bytes, facts);
+    const path = `media/${randomUUID()}.${extensionOf(kept.contentType)}`;
+    await this.storage.save(path, kept.bytes, kept.contentType);
     const file = await this.files.insert({
       name: nameFrom(fileName, facts.kind === 'photo' ? 'Photo' : 'Document'),
       kind: facts.kind,
       path,
-      contentType: facts.contentType,
-      bytes: bytes.length,
-      width: facts.width,
-      height: facts.height,
+      contentType: kept.contentType,
+      bytes: kept.bytes.length,
+      width: kept.width,
+      height: kept.height,
       sourceUrl: sourceUrl ?? null,
       folderId: folderId ?? null,
       updatedBy: editor.name,
@@ -148,14 +170,16 @@ export class MediaService implements OnModuleInit {
     if (!facts || facts.kind !== current.kind) {
       return { status: 'invalid', problem: `Replace it with ${KIND_TEXT[current.kind]}` };
     }
-    const path = `media/${randomUUID()}.${facts.extension}`;
-    await this.storage.save(path, bytes, facts.contentType);
+    // Kept in the current file's format, so its address stays exactly the same.
+    const kept = await storable(bytes, facts, current.contentType as PhotoFormat);
+    const path = `media/${randomUUID()}.${extensionOf(kept.contentType)}`;
+    await this.storage.save(path, kept.bytes, kept.contentType);
     const file = await this.files.update(id, {
       path,
-      contentType: facts.contentType,
-      bytes: bytes.length,
-      width: facts.width,
-      height: facts.height,
+      contentType: kept.contentType,
+      bytes: kept.bytes.length,
+      width: kept.width,
+      height: kept.height,
       updatedBy: editor.name,
     });
     if (!file) return { status: 'not-found' };
