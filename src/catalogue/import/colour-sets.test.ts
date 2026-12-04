@@ -7,7 +7,7 @@ const sheetRows = [
   ['Formulas'],
   ['Colour sets'],
   [''],
-  ['standard_powder_coat_colours,"Anthracite grey (RAL 7016), Jet black (RAL 9005), Sky'],
+  ['standard_powder_coat_colours,"Quartz grey (RAL 7039), Jet black (RAL 9005), Sky'],
   ['jointing_compound_colours', 'Buff, Grey, Basalt'],
   ['Adding a colour,"Colours are kept once"'],
 ];
@@ -18,7 +18,7 @@ describe('colourSetsFrom', () => {
       {
         key: 'standard_powder_coat_colours',
         colours: [
-          { name: 'Anthracite grey', code: 'RAL 7016' },
+          { name: 'Quartz grey', code: 'RAL 7039' },
           { name: 'Jet black', code: 'RAL 9005' },
           { name: 'Sky', code: null },
         ],
@@ -48,7 +48,7 @@ describe('planColourSets', () => {
       key: 'standard_powder_coat_colours',
       name: 'Standard powder coat colours',
       colours: [
-        { name: 'Anthracite grey (RAL 7016)', hex: '#383E42', rank: 0 },
+        { name: 'Quartz grey (RAL 7039)', hex: '#6B665E', rank: 0 },
         { name: 'Jet black (RAL 9005)', hex: '#0A0A0A', rank: 1 },
         { name: 'Sky', hex: '#9E9E9E', rank: 2 },
       ],
@@ -60,7 +60,7 @@ describe('planColourSets', () => {
       {
         id: 'colset_1',
         name: 'Standard powder coat colours',
-        colours: [{ name: 'Anthracite grey (RAL 7016)' }, { name: 'Jet black (RAL 9005)' }],
+        colours: [{ name: 'Quartz grey (RAL 7039)' }, { name: 'Jet black (RAL 9005)' }],
       },
       {
         id: 'colset_2',

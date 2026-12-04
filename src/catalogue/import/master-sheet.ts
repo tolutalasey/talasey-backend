@@ -117,7 +117,7 @@ function keyAndList(row: Row): [string, string] | null {
 }
 
 // The "Colour sets" block of the Formulas & colours tab: one set per row, colours as
-// "Anthracite grey (RAL 7016), Jet black (RAL 9005)".
+// "Jet black (RAL 9005), Quartz grey (RAL 7039)".
 export function colourSetsFrom(rows: Row[]): PimColourSet[] {
   const start = rows.findIndex((row) => row[0]?.trim() === 'Colour sets');
   if (start < 0) return [];

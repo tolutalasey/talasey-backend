@@ -4,11 +4,11 @@ import type { PimColourSet, PimProduct } from './pim-source.js';
 // A colour with no code, or a code not listed here, gets a neutral grey until someone picks one.
 const RAL_HEX: Record<string, string> = {
   'RAL 5014': '#637D96',
-  'RAL 6005': '#0F4336',
-  'RAL 6021': '#89AC76',
-  'RAL 7016': '#383E42',
+  'RAL 6003': '#50533C',
+  'RAL 7032': '#B5B0A1',
   'RAL 7035': '#CBD0CC',
-  'RAL 8017': '#45302B',
+  'RAL 7039': '#6B665E',
+  'RAL 9001': '#FDF4E3',
   'RAL 9005': '#0A0A0A',
   'RAL 9010': '#F1ECE1',
 };
