@@ -11,6 +11,9 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const NUMBER = /\b\d+\b/g;
 const HEX_ID = /\b[0-9a-f]{12,}\b/gi;
 
+// IDs in a message, such as "Saving content-<id> failed", read better as :id than as [hidden].
+export const withoutIds = (text: string) => text.replace(UUID, ':id');
+
 // Takes out anything private before a message is stored: emails, card numbers, tokens, passwords.
 export function scrub(text: string, max = 1000): string {
   return text

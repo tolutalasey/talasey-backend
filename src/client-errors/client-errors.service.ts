@@ -6,7 +6,7 @@ import type { Database } from '../database/client.js';
 import { DATABASE } from '../database/database.module.js';
 import { clientErrors, errorGroups, type ERROR_STATUSES } from '../database/schema/index.js';
 import { MAILER, type Mailer } from '../mail/mailer.js';
-import { fingerprintOf, placeOf, scrub } from './scrub.js';
+import { fingerprintOf, placeOf, scrub, withoutIds } from './scrub.js';
 
 export type ErrorArea = 'shop' | 'admin' | 'server';
 export type ErrorStatus = (typeof ERROR_STATUSES)[number];
@@ -148,7 +148,7 @@ export class ClientErrorsService {
     return {
       area: hit.area,
       page: scrub(hit.page, 500),
-      message: scrub(hit.message),
+      message: scrub(withoutIds(hit.message)),
       detail: hit.detail ? scrub(hit.detail, 8000) : null,
       digest: hit.digest?.slice(0, 200) ?? null,
       requestId: hit.requestId?.slice(0, 64) ?? null,
@@ -159,7 +159,7 @@ export class ClientErrorsService {
   }
 
   // Finds this problem's group or starts one. A group marked fixed opens again when it comes back.
-  private groupFor(hit: { area: ErrorArea; page: string; message: string }) {
+  private groupFor(hit: { area: ErrorArea; page: string; message: string }, at = new Date()) {
     const fingerprint = fingerprintOf(hit.area, hit.message, hit.page);
     return this.db.transaction(async (tx) => {
       const [found] = await tx
@@ -175,10 +175,12 @@ export class ClientErrorsService {
             area: hit.area,
             title: (hit.message.split('\n')[0] ?? hit.message).slice(0, 200),
             page: placeOf(hit.page) || '/',
+            firstSeenAt: at,
+            lastSeenAt: at,
           })
           .onConflictDoUpdate({
             target: errorGroups.fingerprint,
-            set: { count: sql`${errorGroups.count} + 1`, lastSeenAt: new Date() },
+            set: { count: sql`${errorGroups.count} + 1`, lastSeenAt: at },
           })
           .returning();
         if (!created) throw new Error('The problem could not be grouped');
@@ -189,7 +191,8 @@ export class ClientErrorsService {
         .update(errorGroups)
         .set({
           count: sql`${errorGroups.count} + 1`,
-          lastSeenAt: new Date(),
+          firstSeenAt: sql`least(${errorGroups.firstSeenAt}, ${at})`,
+          lastSeenAt: sql`greatest(${errorGroups.lastSeenAt}, ${at})`,
           ...(reopened && { status: 'new' as const, fixedAt: null, fixedBy: null }),
         })
         .where(eq(errorGroups.id, found.id))
@@ -227,7 +230,7 @@ export class ClientErrorsService {
       .where(isNull(clientErrors.groupId))
       .limit(5000);
     for (const hit of loose) {
-      const { group } = await this.groupFor(hit);
+      const { group } = await this.groupFor(hit, hit.createdAt);
       await this.db
         .update(clientErrors)
         .set({ groupId: group.id })
@@ -246,7 +249,7 @@ export class ClientErrorsService {
   }
 
   private peopleCount() {
-    return sql<number>`(select count(distinct coalesce(${clientErrors.staffName}, ${clientErrors.userAgent}, ${clientErrors.id}::text)) from ${clientErrors} where ${clientErrors.groupId} = ${errorGroups.id})`.mapWith(
+    return sql<number>`(select count(distinct coalesce(hit.staff_name, hit.user_agent, hit.id::text)) from client_error hit where hit.group_id = ${errorGroups.id})`.mapWith(
       Number,
     );
   }
