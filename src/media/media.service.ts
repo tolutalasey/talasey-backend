@@ -30,7 +30,7 @@ export type MediaOutcome =
   | { status: 'not-found' }
   | { status: 'invalid'; problem: string };
 
-export const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
+export const MAX_MEDIA_BYTES = 80 * 1024 * 1024;
 
 const SUBJECT = 'media_file';
 

@@ -111,6 +111,11 @@ export class AuthService {
     return user?.active ? user : null;
   }
 
+  async activeUser(id: string): Promise<StaffUser | null> {
+    const user = await this.users.findById(id);
+    return user?.active ? user : null;
+  }
+
   signOut(token: string): Promise<void> {
     return this.sessions.end(token);
   }

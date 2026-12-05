@@ -29,6 +29,12 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
 }
 
 const config = app.get<AppConfig>(APP_CONFIG);
+app.enableCors({
+  origin: [config.WEB_URL, ...config.CORS_ORIGINS],
+  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+  allowedHeaders: ['authorization', 'content-type'],
+  maxAge: 600,
+});
 if (config.NODE_ENV !== 'production') {
   SwaggerModule.setup('docs', app, createOpenApiDocument(app));
 }

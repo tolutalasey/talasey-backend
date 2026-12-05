@@ -76,9 +76,9 @@ export class OldSiteFilesService {
       const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (!response.ok) return `the current site answered ${response.status}`;
       const size = Number(response.headers.get('content-length') ?? 0);
-      if (size > MAX_MEDIA_BYTES) return 'bigger than 25 MB';
+      if (size > MAX_MEDIA_BYTES) return 'bigger than 80 MB';
       const bytes = Buffer.from(await response.arrayBuffer());
-      if (bytes.length > MAX_MEDIA_BYTES) return 'bigger than 25 MB';
+      if (bytes.length > MAX_MEDIA_BYTES) return 'bigger than 80 MB';
       const added = await this.media.add(bytes, fileNameOf(url), editor, { sourceUrl: url });
       return added.status === 'saved' ? added.file : 'not a photo or a PDF';
     } catch {

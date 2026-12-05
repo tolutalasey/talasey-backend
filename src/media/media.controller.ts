@@ -19,7 +19,7 @@ import { ApiBody, ApiConsumes, ApiExcludeEndpoint, ApiTags } from '@nestjs/swagg
 import type { Response } from 'express';
 import { z } from 'zod';
 import type { StaffUser } from '../auth/staff-user.repository.js';
-import { CurrentStaff, StaffOnly } from '../auth/staff.guard.js';
+import { CurrentStaff, StaffOnly, UploadsOnly } from '../auth/staff.guard.js';
 import {
   Accepts,
   AcceptsQuery,
@@ -127,12 +127,12 @@ export class MediaController {
   }
 
   @Post('admin/media')
-  @StaffOnly('uploads')
+  @UploadsOnly()
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_MEDIA_BYTES } }))
   @ApiConsumes('multipart/form-data')
   @ApiBody(fileBody)
   @Returns(mediaSchema, 201)
-  @Fails([422, 'Not a photo or a PDF'], [413, 'Bigger than 25 MB'])
+  @Fails([422, 'Not a photo or a PDF'], [413, 'Bigger than 80 MB'])
   async add(
     @UploadedFile() file: Upload,
     @Body('name') name: string | undefined,
@@ -185,12 +185,12 @@ export class MediaController {
 
   @Post('admin/media/:id/replace')
   @HttpCode(200)
-  @StaffOnly('uploads')
+  @UploadsOnly()
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_MEDIA_BYTES } }))
   @ApiConsumes('multipart/form-data')
   @ApiBody(fileBody)
   @Returns(mediaSchema)
-  @Fails([404, 'No such file'], [422, 'Not the same kind of file'], [413, 'Bigger than 25 MB'])
+  @Fails([404, 'No such file'], [422, 'Not the same kind of file'], [413, 'Bigger than 80 MB'])
   async replace(
     @ValidParam('id', z.uuid()) id: string,
     @UploadedFile() file: Upload,

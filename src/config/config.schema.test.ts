@@ -10,6 +10,11 @@ describe('parseConfig', () => {
       PORT: 4000,
       DATABASE_URL,
       WEB_URL: 'http://localhost:3000',
+      CORS_ORIGINS: [
+        'https://talasey-frontend.vercel.app',
+        'https://talasey.co.uk',
+        'https://www.talasey.co.uk',
+      ],
       SESSION_DAYS: 7,
       SLOT_HOLD_MINUTES: 15,
       SLOT_DAYS_AHEAD: 10,

@@ -1,3 +1,4 @@
+import { ClientErrorsModule } from './client-errors/client-errors.module.js';
 import { Module } from '@nestjs/common';
 import { AccountsModule } from './accounts/accounts.module.js';
 import { AssistantModule } from './assistant/assistant.module.js';
@@ -27,6 +28,7 @@ import { UploadsModule } from './uploads/uploads.module.js';
 @Module({
   imports: [
     ConfigModule,
+    ClientErrorsModule,
     ClockModule,
     DatabaseModule,
     StoreModule,

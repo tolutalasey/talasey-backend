@@ -10,3 +10,4 @@ export * from './promotions.js';
 export * from './enquiries.js';
 export * from './assistant.js';
 export * from './media.js';
+export * from './client-errors.js';

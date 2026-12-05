@@ -9,6 +9,7 @@ import { MemoryStaffUserRepository } from '../src/auth/memory-staff-user.reposit
 import { hashPassword } from '../src/auth/password.js';
 import { SessionService } from '../src/auth/session.service.js';
 import { StaffGuard } from '../src/auth/staff.guard.js';
+import { UploadTickets } from '../src/auth/upload-tickets.js';
 import { stepAt, totpCode } from '../src/auth/totp.js';
 import { TwoFactorService } from '../src/auth/two-factor.service.js';
 import { CLOCK } from '../src/common/clock.js';
@@ -47,6 +48,7 @@ describe('staff sign-in', () => {
         AuthService,
         TwoFactorService,
         StaffGuard,
+        UploadTickets,
       ],
     }).compile();
     app = moduleRef.createNestApplication();

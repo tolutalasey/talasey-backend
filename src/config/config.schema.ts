@@ -9,6 +9,17 @@ export const configSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   REDIS_URL: optional(z.url({ protocol: /^rediss?$/ })),
   WEB_URL: z.url().default('http://localhost:3000'),
+  // Other sites whose pages may call the API from the browser, such as staff uploading big
+  // photos straight here. Comma separated; WEB_URL is always allowed.
+  CORS_ORIGINS: z
+    .string()
+    .default('https://talasey-frontend.vercel.app,https://talasey.co.uk,https://www.talasey.co.uk')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    ),
   SESSION_DAYS: z.coerce.number().int().positive().max(90).default(7),
   SLOT_HOLD_MINUTES: z.coerce.number().int().positive().default(15),
   SLOT_DAYS_AHEAD: z.coerce.number().int().positive().max(60).default(10),

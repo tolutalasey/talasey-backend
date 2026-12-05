@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  HttpCode,
   Inject,
   NotFoundException,
   Post,
@@ -13,15 +14,17 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiExcludeEndpoint, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { CurrentStaff, StaffOnly } from '../auth/staff.guard.js';
+import { CurrentStaff, StaffOnly, UploadsOnly } from '../auth/staff.guard.js';
+import { UploadTickets } from '../auth/upload-tickets.js';
 import type { StaffUser } from '../auth/staff-user.repository.js';
 import { Fails, Returns, ValidParam } from '../common/contract.js';
 import { FILE_STORAGE, type FileStorage } from './file-storage.js';
 import { mediaUrl } from '../media/media-file.js';
 import { MediaService } from '../media/media.service.js';
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
-export const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
+// Big enough for a photographer's original; every photo is made smaller before it is kept.
+export const MAX_UPLOAD_BYTES = 80 * 1024 * 1024;
+export const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
 
 const uploadedSchema = z.object({
   url: z.string().describe('Where the site loads it from, like /media/<id>/patio.jpg'),
@@ -51,15 +54,25 @@ export class UploadsController {
   constructor(
     @Inject(FILE_STORAGE) private readonly storage: FileStorage,
     private readonly media: MediaService,
+    private readonly tickets: UploadTickets,
   ) {}
 
-  @Post('admin/uploads')
+  @Post('admin/upload-ticket')
+  @HttpCode(200)
   @StaffOnly('uploads')
+  @Returns(z.object({ ticket: z.string(), expiresAt: z.iso.datetime() }))
+  uploadTicket(@CurrentStaff() user: StaffUser) {
+    const { ticket, expiresAt } = this.tickets.issue(user.id);
+    return { ticket, expiresAt: expiresAt.toISOString() };
+  }
+
+  @Post('admin/uploads')
+  @UploadsOnly()
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES } }))
   @ApiConsumes('multipart/form-data')
   @ApiBody(fileBody)
   @Returns(uploadedSchema, 201)
-  @Fails([422, 'Not a JPEG, PNG or WebP photo'], [413, 'Bigger than 10 MB'])
+  @Fails([422, 'Not a JPEG, PNG or WebP photo'], [413, 'Bigger than 80 MB'])
   async upload(
     @UploadedFile() file: { buffer: Buffer; originalname?: string } | undefined,
     @CurrentStaff() user: StaffUser,
@@ -76,12 +89,12 @@ export class UploadsController {
   }
 
   @Post('admin/uploads/documents')
-  @StaffOnly('uploads')
+  @UploadsOnly()
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_DOCUMENT_BYTES } }))
   @ApiConsumes('multipart/form-data')
   @ApiBody(fileBody)
   @Returns(uploadedDocumentSchema, 201)
-  @Fails([422, 'Not a PDF'], [413, 'Bigger than 25 MB'])
+  @Fails([422, 'Not a PDF'], [413, 'Bigger than 50 MB'])
   async uploadDocument(
     @UploadedFile() file: { buffer: Buffer; originalname?: string } | undefined,
     @CurrentStaff() user: StaffUser,
