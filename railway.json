@@ -5,7 +5,11 @@
   },
   "deploy": {
     "startCommand": "node --env-file-if-exists=.env dist/main.js",
-    "preDeployCommand": ["npm run db:migrate"],
-    "healthcheckPath": "/health"
+    "preDeployCommand": [
+      "npm run db:migrate"
+    ],
+    "healthcheckPath": "/health",
+    "overlapSeconds": 30,
+    "drainingSeconds": 60
   }
 }
