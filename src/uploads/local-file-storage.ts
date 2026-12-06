@@ -1,5 +1,5 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, resolve } from 'node:path';
 import type { FileStorage } from './file-storage.js';
 
 export class LocalFileStorage implements FileStorage {
@@ -20,6 +20,18 @@ export class LocalFileStorage implements FileStorage {
       return await readFile(this.within(path));
     } catch {
       return null;
+    }
+  }
+
+  // Every file kept here, as the paths save and read take.
+  async paths(): Promise<string[]> {
+    try {
+      const entries = await readdir(this.root, { recursive: true, withFileTypes: true });
+      return entries
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(this.root, join(entry.parentPath, entry.name)));
+    } catch {
+      return [];
     }
   }
 

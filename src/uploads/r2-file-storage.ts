@@ -35,6 +35,11 @@ export class R2FileStorage implements FileStorage {
     return Buffer.from(await response.arrayBuffer());
   }
 
+  async has(path: string) {
+    const response = await this.client.fetch(this.url(path), { method: 'HEAD' });
+    return response.ok;
+  }
+
   private url(path: string) {
     if (!/^[\w./-]+$/.test(path) || path.includes('..')) throw new Error('Unexpected file path');
     return new URL(path, this.base).toString();
