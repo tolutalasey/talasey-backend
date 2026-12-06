@@ -1229,12 +1229,6 @@ export const CONTENT_TYPES: ContentType[] = [
         help: 'Web addresses of other ranges, one per line, like composite-fencing. Each shows as a card through to its page',
       },
       {
-        name: 'alsoNeed',
-        label: 'You may also need',
-        kind: 'list',
-        help: "Web addresses of other ranges or their filtered pages, one per line, like cleaners-and-sealers or paving-installation/jointing. Their products show on this range's product pages",
-      },
-      {
         name: 'buyingGuide',
         label: 'Buying guide',
         kind: 'textarea',
@@ -1283,6 +1277,7 @@ export const CONTENT_TYPES: ContentType[] = [
         }),
         video: optionalText,
         sections: list,
+        // No longer edited: each product chooses its own "You may also need".
         alsoNeed: list,
         buyingGuide: optionalText,
         faqs: z.array(faqItem).default([]),
