@@ -25,7 +25,6 @@ import {
   adminProductSchema,
   bespokeTrialResultSchema,
   bespokeTrialSchema,
-  categorySchema,
   newProductSchema,
   productInputSchema,
   productSearchSchema,
@@ -36,7 +35,6 @@ import {
   type ProductInput,
 } from './catalogue.schemas.js';
 import { checkBespokeConfig, priceBespoke } from './bespoke/pricing.js';
-import { CategoryRepository } from './category.repository.js';
 import type { CatalogueProduct } from './product.js';
 import { storeProductSchema, type StoreProduct } from './catalogue.schemas.js';
 import { toStoreProduct } from './store-catalogue.service.js';
@@ -64,7 +62,6 @@ function savedOrThrow(result: ProductResult): CatalogueProduct {
 export class ProductAdminController {
   constructor(
     private readonly products: ProductAdminService,
-    private readonly categoryRepository: CategoryRepository,
   ) {}
 
   @Get('products')
@@ -151,11 +148,5 @@ export class ProductAdminController {
   @Returns(z.array(skuProblemSchema))
   skuChecks() {
     return this.products.skuProblems();
-  }
-
-  @Get('categories')
-  @Returns(z.array(categorySchema))
-  categories() {
-    return this.categoryRepository.all();
   }
 }

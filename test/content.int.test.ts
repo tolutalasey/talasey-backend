@@ -115,6 +115,49 @@ describe.skipIf(!databaseUrl)('content and publishing', () => {
     expect(restored.draft.title).toBe(guide.title);
   });
 
+  it('counts a draft changed back to what is live as live, not waiting', async () => {
+    const { body: list } = await http()
+      .get('/content/documents')
+      .query({ type: 'guide' })
+      .set('authorization', editor);
+    const id = list.find((entry: { key: string }) => entry.key === slug).id;
+    const save = (data: typeof guide) =>
+      http().put(`/content/documents/${id}`).set('authorization', editor).send({ data }).expect(200);
+
+    expect((await save({ ...guide, title: 'Changed for a moment' })).body.status).toBe('changed');
+    expect((await save(guide)).body.status).toBe('published');
+  });
+
+  it('makes a new entry\'s web address from its title', async () => {
+    const title = `Laying sleepers ${Date.now().toString(36)}`;
+    const { body } = await http()
+      .post('/content/documents')
+      .set('authorization', editor)
+      .send({ type: 'guide', data: { title } })
+      .expect(201);
+    expect(body.key).toBe(title.toLowerCase().replace(/ /g, '-'));
+  });
+
+  it("won't delete the homepage", async () => {
+    const { body: created } = await http()
+      .get('/content/documents')
+      .query({ type: 'home' })
+      .set('authorization', editor);
+    const home =
+      created[0] ??
+      (
+        await http()
+          .post('/content/documents')
+          .set('authorization', editor)
+          .send({ type: 'home', data: {} })
+      ).body;
+    const response = await http()
+      .delete(`/content/documents/${home.id}`)
+      .set('authorization', editor);
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    expect(JSON.stringify(response.body)).toMatch(/can't be deleted/);
+  });
+
   it('refuses a second guide at the same address', async () => {
     await http()
       .post('/content/documents')

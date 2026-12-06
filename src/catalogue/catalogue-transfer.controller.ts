@@ -31,7 +31,7 @@ import {
 } from './page-words/page-words-sheet.js';
 import { PageWordsService, pageWordsReport } from './page-words/page-words.service.js';
 import { ProductRepository } from './product.repository.js';
-import { CategoryRepository } from './category.repository.js';
+import { CategoryRepository } from './categories/category.repository.js';
 
 const MAX_SHEET_BYTES = 20 * 1024 * 1024;
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';

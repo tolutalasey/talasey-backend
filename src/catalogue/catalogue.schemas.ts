@@ -208,6 +208,16 @@ export const categorySchema = z.object({
   parentId: z.uuid().nullable(),
 });
 
+export const categoryRowSchema = categorySchema.extend({
+  products: z.number().int(),
+  children: z.number().int(),
+});
+
+export const categoryInputSchema = z.object({
+  name: z.string().max(80),
+  parentId: z.uuid().nullable().default(null),
+});
+
 const colourInput = z.object({
   id: z.uuid().optional(),
   name: z.string().trim(),

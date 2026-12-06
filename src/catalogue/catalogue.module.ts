@@ -1,4 +1,4 @@
-import { CategoryRepository } from './category.repository.js';
+import { CategoryRepository } from './categories/category.repository.js';
 import { Module } from '@nestjs/common';
 import { ContentModule } from '../content/content.module.js';
 import { UploadsModule } from '../uploads/uploads.module.js';
@@ -7,6 +7,8 @@ import { ProductPhotosService } from './product-photos.service.js';
 import { PageWordsService } from './page-words/page-words.service.js';
 import { CatalogueChanges } from './catalogue-changes.service.js';
 import { CatalogueTransferController } from './catalogue-transfer.controller.js';
+import { CategoryAdminController } from './categories/category-admin.controller.js';
+import { CategoryService } from './categories/category.service.js';
 import { ColourSetAdminController } from './colour-sets/colour-set-admin.controller.js';
 import { ColourSetRepository } from './colour-sets/colour-set.repository.js';
 import { ColourSetService } from './colour-sets/colour-set.service.js';
@@ -22,6 +24,7 @@ import { StoreCatalogueService } from './store-catalogue.service.js';
   controllers: [
     StoreCatalogueController,
     ProductAdminController,
+    CategoryAdminController,
     ColourSetAdminController,
     CatalogueTransferController,
     ProductPhotosController,
@@ -32,6 +35,7 @@ import { StoreCatalogueService } from './store-catalogue.service.js';
     ColourSetRepository,
     CatalogueChanges,
     ProductAdminService,
+    CategoryService,
     ColourSetService,
     StoreCatalogueService,
     CatalogueImporter,

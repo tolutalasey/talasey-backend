@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import type { Database, Executor } from '../database/client.js';
 import { DATABASE } from '../database/database.module.js';
 import type { Actor } from '../audit/audit-log.js';
 import { AuditService } from '../audit/audit.service.js';
 import { can, type StaffRole } from '../auth/roles.js';
+import { handleFor } from '../catalogue/import/master-sheet.js';
 import { SiteRefresh } from '../site/site-refresh.service.js';
 import { contentType, keyOf, problemsOf, type ContentType } from './content-types.js';
 import {
@@ -77,6 +79,7 @@ export class ContentService implements OnModuleInit {
   ): Promise<ContentResult> {
     const definition = contentType(type);
     if (!definition) return { status: 'not-found' };
+    data = await this.withAddressFromTitle(definition, data);
     const key = keyOf(definition, data) || `untitled-${randomUUID().slice(0, 8)}`;
     if (await this.documents.findByKey(type, key)) {
       return { status: 'invalid', problems: [this.taken(definition, key)] };
@@ -87,6 +90,14 @@ export class ContentService implements OnModuleInit {
       () => ({ state: { type, key, draft: data, published: null, status: 'draft' } }),
       { isNew: true },
     );
+  }
+
+  // A new entry with a title but no web address gets one made from the title, when it's free.
+  private async withAddressFromTitle(definition: ContentType, data: Record<string, unknown>) {
+    if (definition.keyField !== 'slug' || keyOf(definition, data)) return data;
+    const slug = typeof data.title === 'string' ? handleFor(data.title) : '';
+    if (!slug || (await this.documents.findByKey(definition.type, slug))) return data;
+    return { ...data, slug };
   }
 
   async saveDraft(
@@ -103,7 +114,7 @@ export class ContentService implements OnModuleInit {
           ...this.stateOf(current),
           key,
           draft: data,
-          status: current.published ? 'changed' : 'draft',
+          status: statusAfterSaving(definition, data, current.published),
         },
       };
     });
@@ -147,6 +158,9 @@ export class ContentService implements OnModuleInit {
   async remove(id: string, editor: Editor): Promise<ContentResult> {
     return this.change(id, editor, (current, definition) => {
       if (!canPublish(definition, editor.role)) return 'Only an editor can delete content';
+      if (definition.singleton) {
+        return `There is only one ${definition.label.toLowerCase()}, so it can't be deleted. Change it instead`;
+      }
       return { state: null };
     });
   }
@@ -257,4 +271,16 @@ export class ContentService implements OnModuleInit {
       ? `There is already a ${definition.label.toLowerCase()}`
       : `Another ${definition.label.toLowerCase()} entry already uses ${key}`;
   }
+}
+
+// A saved draft that says exactly what is live leaves the entry live and matching, so undoing a
+// change doesn't leave it marked as waiting to be published.
+function statusAfterSaving(
+  definition: ContentType,
+  draft: Record<string, unknown>,
+  published: Record<string, unknown> | null,
+): 'draft' | 'changed' | 'published' {
+  if (!published) return 'draft';
+  const parsed = definition.schema.safeParse(draft);
+  return parsed.success && isDeepStrictEqual(parsed.data, published) ? 'published' : 'changed';
 }
