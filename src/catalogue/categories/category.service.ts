@@ -97,7 +97,7 @@ export class CategoryService implements OnModuleInit {
     if (problems.length > 0) return { status: 'invalid', problems };
     // An existing category keeps its address so links to its products keep working.
     const state: CategoryState = {
-      handle: before?.handle ?? freeHandle(handleUnder(input.parentId, name, all), all),
+      handle: before?.handle ?? freeHandle(handleFor(name), all),
       name,
       parentId: input.parentId,
     };
@@ -151,12 +151,6 @@ function problemsOf(id: string, name: string, parentId: string | null, all: Cate
     else if (ancestors.has(id)) problems.push("A category can't sit inside itself");
   }
   return problems;
-}
-
-// Like the imported ones: a category inside another starts with its parent's address.
-function handleUnder(parentId: string | null, name: string, all: Category[]) {
-  const parent = all.find((category) => category.id === parentId);
-  return parent ? `${parent.handle}-${handleFor(name)}` : handleFor(name);
 }
 
 function freeHandle(base: string, all: Category[]) {
