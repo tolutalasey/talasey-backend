@@ -55,7 +55,7 @@ export interface ProductState {
   leadTimeMinDays: number | null;
   leadTimeMaxDays: number | null;
   categoryId: string | null;
-  options: { title: string; values: string[] }[];
+  options: { title: string; values: string[]; swatches?: Record<string, string> }[];
   colourSetId: string | null;
   colourOption: string | null;
   colourOptionValue: string | null;

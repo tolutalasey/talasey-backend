@@ -49,6 +49,8 @@ export const colours = pgTable(
 export interface ProductOptionRow {
   title: string;
   values: string[];
+  // A small picture for each value, such as a colour swatch, by value.
+  swatches?: Record<string, string>;
 }
 
 export const products = pgTable('product', {

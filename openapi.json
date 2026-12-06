@@ -2983,6 +2983,13 @@
                               "items": {
                                 "type": "string"
                               }
+                            },
+                            "swatches": {
+                              "description": "A small picture for each value, such as a colour, by value",
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "string"
+                              }
                             }
                           },
                           "required": [
@@ -3418,6 +3425,13 @@
                           "values": {
                             "type": "array",
                             "items": {
+                              "type": "string"
+                            }
+                          },
+                          "swatches": {
+                            "description": "A small picture for each value, such as a colour, by value",
+                            "type": "object",
+                            "additionalProperties": {
                               "type": "string"
                             }
                           }
@@ -3977,6 +3991,13 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "swatches": {
+                            "description": "A small picture for each value, such as a colour, by value",
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
                           }
                         },
                         "required": [
@@ -4420,6 +4441,13 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "swatches": {
+                            "description": "A small picture for each value, such as a colour, by value",
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
                           }
                         },
                         "required": [
@@ -4860,6 +4888,13 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "swatches": {
+                          "description": "A small picture for each value, such as a colour, by value",
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
                         }
                       },
                       "required": [
@@ -5222,6 +5257,13 @@
                           "values": {
                             "type": "array",
                             "items": {
+                              "type": "string"
+                            }
+                          },
+                          "swatches": {
+                            "description": "A small picture for each value, such as a colour, by value",
+                            "type": "object",
+                            "additionalProperties": {
                               "type": "string"
                             }
                           }
@@ -5884,6 +5926,13 @@
                           "values": {
                             "type": "array",
                             "items": {
+                              "type": "string"
+                            }
+                          },
+                          "swatches": {
+                            "description": "A small picture for each value, such as a colour, by value",
+                            "type": "object",
+                            "additionalProperties": {
                               "type": "string"
                             }
                           }

@@ -59,6 +59,24 @@ describe.skipIf(!databaseUrl)('catalogue', () => {
       expect(shown.thumbnail).toBe('/uploads/silver-grey.jpg');
     });
 
+    it('keeps a swatch picture for each colour, and the shop gets them', async () => {
+      const id = await productId('pavetuf-jointing-compound');
+      const { body: product } = await http()
+        .get(`/admin/products/${id}`)
+        .set('authorization', staff)
+        .expect(200);
+      const { id: _id, attributes, pimSku, updatedAt, problems, ...input } = product;
+      input.options = [
+        { title: 'Colour', values: ['Grey', 'Buff'], swatches: { Grey: '/media/grey.webp' } },
+      ];
+      await http().put(`/admin/products/${id}`).set('authorization', staff).send(input).expect(200);
+
+      const { body: saved } = await http().get(`/admin/products/${id}`).set('authorization', staff);
+      expect(saved.options[0].swatches).toEqual({ Grey: '/media/grey.webp' });
+      const { body: shown } = await http().get('/store/products/pavetuf-jointing-compound');
+      expect(shown.options[0].swatches).toEqual({ Grey: '/media/grey.webp' });
+    });
+
     it('explains what to fix instead of saving a broken product', async () => {
       const id = await productId('pavetuf-jointing-compound');
       const { body: product } = await http()

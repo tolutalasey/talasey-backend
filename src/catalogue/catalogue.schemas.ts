@@ -19,7 +19,14 @@ const image = z.object({
   finish: z.string().nullish().describe('The finish it shows; empty suits every finish'),
   colour: z.string().nullish().describe('The colour it shows; empty suits every colour'),
 });
-const option = z.object({ title: z.string(), values: z.array(z.string()) });
+const option = z.object({
+  title: z.string(),
+  values: z.array(z.string()),
+  swatches: z
+    .record(z.string(), z.string())
+    .optional()
+    .describe('A small picture for each value, such as a colour, by value'),
+});
 
 export const storeVariantSchema = z.object({
   id: z.uuid(),
