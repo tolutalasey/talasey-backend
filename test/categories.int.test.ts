@@ -40,6 +40,7 @@ describe.skipIf(!databaseUrl)('categories', () => {
       .set('authorization', staff)
       .send({ name: 'Summer Houses', parentId: parent.id })
       .expect(201);
+    expect(child.handle).toBe(`garden-rooms-${suffix}-summer-houses`);
 
     await http()
       .post('/admin/categories')

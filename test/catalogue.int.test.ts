@@ -77,6 +77,32 @@ describe.skipIf(!databaseUrl)('catalogue', () => {
       expect(shown.options[0].swatches).toEqual({ Grey: '/media/grey.webp' });
     });
 
+    it('keeps pieces per pack, thickness and what comes in a pack', async () => {
+      const id = await productId('pavetuf-jointing-compound');
+      const { body: product } = await http()
+        .get(`/admin/products/${id}`)
+        .set('authorization', staff)
+        .expect(200);
+      const { id: _id, attributes, pimSku, updatedAt, problems, ...input } = product;
+      input.variants[0] = {
+        ...input.variants[0],
+        piecesPerPack: 24,
+        thicknessMm: 20,
+        packContents: '4 × centre stones\n\n 12 × ring stones ',
+      };
+      await http().put(`/admin/products/${id}`).set('authorization', staff).send(input).expect(200);
+
+      const { body: saved } = await http().get(`/admin/products/${id}`).set('authorization', staff);
+      expect(saved.variants[0]).toMatchObject({ piecesPerPack: 24, thicknessMm: 20 });
+      const { body: shown } = await http().get('/store/products/pavetuf-jointing-compound');
+      const variant = shown.variants.find((each: { id: string }) => each.id === saved.variants[0].id);
+      expect(variant).toMatchObject({
+        piecesPerPack: 24,
+        thicknessMm: 20,
+        packContents: ['4 × centre stones', '12 × ring stones'],
+      });
+    });
+
     it('explains what to fix instead of saving a broken product', async () => {
       const id = await productId('pavetuf-jointing-compound');
       const { body: product } = await http()

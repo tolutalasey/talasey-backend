@@ -34,6 +34,9 @@ const variantColumns = {
   wasPricePence: variants.wasPricePence,
   weightKg: variants.weightKg,
   coverageM2: variants.coverageM2,
+  piecesPerPack: variants.piecesPerPack,
+  thicknessMm: variants.thicknessMm,
+  packContents: variants.packContents,
   stockQuantity: variants.stockQuantity,
   barcode: variants.barcode,
 };

@@ -10,6 +10,9 @@ export interface VariantState {
   wasPricePence: number | null;
   weightKg: number | null;
   coverageM2: number | null;
+  piecesPerPack: number | null;
+  thicknessMm: number | null;
+  packContents: string | null;
   stockQuantity: number;
   barcode: string | null;
 }

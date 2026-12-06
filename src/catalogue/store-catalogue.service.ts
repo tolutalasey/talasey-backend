@@ -76,6 +76,12 @@ export function toStoreProduct(product: CatalogueProduct): StoreProduct {
       },
       coverageM2: variant.coverageM2,
       weightKg: variant.weightKg,
+      piecesPerPack: variant.piecesPerPack,
+      thicknessMm: variant.thicknessMm,
+      packContents: (variant.packContents ?? '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
     })),
   };
 }

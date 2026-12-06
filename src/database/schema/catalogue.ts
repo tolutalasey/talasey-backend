@@ -101,6 +101,10 @@ export const variants = pgTable(
     wasPricePence: integer('was_price_pence'),
     weightKg: doublePrecision('weight_kg'),
     coverageM2: doublePrecision('coverage_m2'),
+    piecesPerPack: integer('pieces_per_pack'),
+    thicknessMm: doublePrecision('thickness_mm'),
+    // For a project pack: what comes in it, one item per line.
+    packContents: text('pack_contents'),
     stockQuantity: integer('stock_quantity').notNull().default(0),
     barcode: text('barcode'),
     rank: integer('rank').notNull().default(0),

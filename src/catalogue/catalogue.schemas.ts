@@ -47,6 +47,9 @@ export const storeVariantSchema = z.object({
   }),
   coverageM2: z.number().nullable(),
   weightKg: z.number().nullable(),
+  piecesPerPack: z.number().int().nullable(),
+  thicknessMm: z.number().nullable(),
+  packContents: z.array(z.string()).describe('For a project pack: what comes in it'),
 });
 
 const measurementsSchema = z.object({
@@ -123,6 +126,9 @@ const variantInput = z.object({
   wasPricePence: z.number().int().positive().nullable().default(null),
   weightKg: z.number().positive().nullable(),
   coverageM2: z.number().positive().nullable(),
+  piecesPerPack: z.number().int().positive().nullable().default(null),
+  thicknessMm: z.number().positive().nullable().default(null),
+  packContents: z.string().trim().nullable().default(null),
   stockQuantity: z.number().int().min(0).default(0),
   barcode: z.string().trim().min(1).nullable().default(null),
 });

@@ -65,6 +65,9 @@ function newVariant(variant: PimVariant, product: PimProduct): VariantState {
     wasPricePence: pence(variant.wasPriceIncVat ?? null),
     weightKg: variant.weightKg,
     coverageM2: null,
+    piecesPerPack: null,
+    thicknessMm: null,
+    packContents: null,
     stockQuantity: 0,
     barcode: null,
   };
