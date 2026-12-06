@@ -87,17 +87,14 @@ export class ClientErrorsService {
       const matches = or(
         ilike(errorGroups.title, like),
         ilike(errorGroups.page, like),
-        sql`exists (select 1 from ${clientErrors} where ${clientErrors.groupId} = ${errorGroups.id} and ${clientErrors.requestId} like ${reference})`,
+        sql`exists (select 1 from client_error hit where hit.group_id = "error_group"."id" and hit.request_id like ${reference})`,
       );
       if (matches) where.push(matches);
     }
     return this.db
       .select({
         ...this.groupColumns(),
-        people:
-          sql<number>`(select count(distinct coalesce(${clientErrors.staffName}, ${clientErrors.userAgent}, ${clientErrors.id}::text)) from ${clientErrors} where ${clientErrors.groupId} = ${errorGroups.id})`.mapWith(
-            Number,
-          ),
+        people: this.peopleCount(),
       })
       .from(errorGroups)
       .where(where.length ? and(...where) : undefined)
@@ -191,8 +188,8 @@ export class ClientErrorsService {
         .update(errorGroups)
         .set({
           count: sql`${errorGroups.count} + 1`,
-          firstSeenAt: sql`least(${errorGroups.firstSeenAt}, ${at})`,
-          lastSeenAt: sql`greatest(${errorGroups.lastSeenAt}, ${at})`,
+          firstSeenAt: sql`least(${errorGroups.firstSeenAt}, ${at.toISOString()}::timestamptz)`,
+          lastSeenAt: sql`greatest(${errorGroups.lastSeenAt}, ${at.toISOString()}::timestamptz)`,
           ...(reopened && { status: 'new' as const, fixedAt: null, fixedBy: null }),
         })
         .where(eq(errorGroups.id, found.id))
@@ -249,7 +246,7 @@ export class ClientErrorsService {
   }
 
   private peopleCount() {
-    return sql<number>`(select count(distinct coalesce(hit.staff_name, hit.user_agent, hit.id::text)) from client_error hit where hit.group_id = ${errorGroups.id})`.mapWith(
+    return sql<number>`(select count(distinct coalesce(hit.staff_name, hit.user_agent, hit.id::text)) from client_error hit where hit.group_id = "error_group"."id")`.mapWith(
       Number,
     );
   }

@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -20,7 +21,13 @@ const guide = {
   },
 };
 
-const png = Buffer.from(
+const png = () =>
+  sharp({ create: { width: 32, height: 16, channels: 3, background: '#5a2a4a' } })
+    .png()
+    .toBuffer();
+
+// Only the start of a PNG: it says it is a photo but can't be opened.
+const damaged = Buffer.from(
   '89504e470d0a1a0a0000000d494844520000002000000010080600000000000000',
   'hex',
 );
@@ -152,14 +159,20 @@ describe.skipIf(!databaseUrl)('content and publishing', () => {
     const { body } = await http()
       .post('/admin/uploads')
       .set('authorization', contributor)
-      .attach('file', png, 'path.png')
+      .attach('file', await png(), 'path.png')
       .expect(201);
     expect(body).toMatchObject({
       width: 32,
       height: 16,
-      url: expect.stringMatching(/^\/media\/[0-9a-f-]{36}\/path\.png$/),
+      url: expect.stringMatching(/^\/media\/[0-9a-f-]{36}\/path\.webp$/),
     });
-    await http().get(body.url).expect(200).expect('content-type', 'image/png');
+    await http().get(body.url).expect(200).expect('content-type', 'image/webp');
+
+    await http()
+      .post('/admin/uploads')
+      .set('authorization', contributor)
+      .attach('file', damaged, 'damaged.png')
+      .expect(422);
 
     await http()
       .post('/admin/uploads')

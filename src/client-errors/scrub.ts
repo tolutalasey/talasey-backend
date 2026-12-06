@@ -16,13 +16,21 @@ export const withoutIds = (text: string) => text.replace(UUID, ':id');
 
 // Takes out anything private before a message is stored: emails, card numbers, tokens, passwords.
 export function scrub(text: string, max = 1000): string {
-  return text
-    .replace(BEARER, 'Bearer [hidden]')
-    .replace(SECRET_PAIR, '$1$2[hidden]')
-    .replace(LONG_TOKEN, '[hidden]')
-    .replace(EMAIL, '[email]')
-    .replace(CARD_LIKE, '[number]')
-    .slice(0, max);
+  // IDs are set aside first, so their digits are never mistaken for a card number.
+  const ids: string[] = [];
+  const kept = text.replace(UUID, (id) => `«${ids.push(id) - 1}»`);
+  return (
+    kept
+      // The database refuses the null character, which can come in with a damaged file's bytes.
+      .replaceAll(String.fromCharCode(0), '')
+      .replace(BEARER, 'Bearer [hidden]')
+      .replace(SECRET_PAIR, '$1$2[hidden]')
+      .replace(LONG_TOKEN, '[hidden]')
+      .replace(EMAIL, '[email]')
+      .replace(CARD_LIKE, '[number]')
+      .replace(/«(\d+)»/g, (_, index: string) => ids[Number(index)] ?? '')
+      .slice(0, max)
+  );
 }
 
 // The page or endpoint without its query and with ids and numbers swapped out, so

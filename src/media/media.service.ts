@@ -67,11 +67,19 @@ interface Stored {
   height: number | null;
 }
 
-// Photos are shrunk and compressed before they are kept; PDFs are kept as they are.
-async function storable(bytes: Buffer, facts: FileFacts, format?: PhotoFormat): Promise<Stored> {
+// Photos are shrunk and compressed before they are kept; PDFs are kept as they are. A photo
+// that can't be opened, such as a damaged file, gives null.
+async function storable(
+  bytes: Buffer,
+  facts: FileFacts,
+  format?: PhotoFormat,
+): Promise<Stored | null> {
   if (facts.kind !== 'photo') return { bytes, ...facts };
-  return optimisePhoto(bytes, format);
+  return optimisePhoto(bytes, format).catch(() => null);
 }
+
+const UNREADABLE =
+  "That photo couldn't be opened. It may be damaged: save it again as a JPEG or PNG and try once more.";
 
 const KIND_TEXT: Record<MediaKind, string> = {
   photo: 'a JPEG, PNG or WebP photo',
@@ -144,6 +152,7 @@ export class MediaService implements OnModuleInit {
       };
     }
     const kept = await storable(bytes, facts);
+    if (!kept) return { status: 'invalid', problem: UNREADABLE };
     const path = `media/${randomUUID()}.${extensionOf(kept.contentType)}`;
     await this.storage.save(path, kept.bytes, kept.contentType);
     const file = await this.files.insert({
@@ -172,6 +181,7 @@ export class MediaService implements OnModuleInit {
     }
     // Kept in the current file's format, so its address stays exactly the same.
     const kept = await storable(bytes, facts, current.contentType as PhotoFormat);
+    if (!kept) return { status: 'invalid', problem: UNREADABLE };
     const path = `media/${randomUUID()}.${extensionOf(kept.contentType)}`;
     await this.storage.save(path, kept.bytes, kept.contentType);
     const file = await this.files.update(id, {
