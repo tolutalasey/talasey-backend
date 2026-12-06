@@ -1149,12 +1149,17 @@ export const CONTENT_TYPES: ContentType[] = [
         help: 'category: a top-level page like Paving or Decking. range: a page inside a category, like Porcelain paving',
       },
       { name: 'h1', label: 'Main heading', kind: 'text' },
-      { name: 'intro', label: 'Introduction', kind: 'textarea' },
+      {
+        name: 'intro',
+        label: 'Introduction',
+        kind: 'textarea',
+        help: 'A short line used on cards that link to this page. It only shows under the heading when Description is empty',
+      },
       {
         name: 'description',
         label: 'Description',
         kind: 'textarea',
-        help: 'The fuller words under the heading, as on the current site. Leave a blank line between paragraphs',
+        help: 'The words under the heading on the page. Leave a blank line between paragraphs',
       },
       {
         name: 'slides',
