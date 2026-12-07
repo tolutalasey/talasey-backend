@@ -94,6 +94,29 @@ export function priceBespoke(
   }
 }
 
+function answerCombinations(choices: BespokeConfig['choices']): Record<string, string>[] {
+  return choices.reduce<Record<string, string>[]>(
+    (combinations, choice) =>
+      combinations.flatMap((picked) =>
+        choice.answers.map((answer) => ({ ...picked, [choice.name]: answer.label })),
+      ),
+    [{}],
+  );
+}
+
+// The lowest price a shopper can get: the smallest size with the cheapest choices, so listings
+// can say "From" a price the calculator really gives.
+export function startingPricePence(config: BespokeConfig): number | null {
+  const dimensions = Object.fromEntries(
+    Object.entries(config.dimensions).map(([name, limits]) => [name, limits.min]),
+  );
+  const prices = answerCombinations(config.choices).flatMap((choices) => {
+    const result = priceBespoke(config, { dimensions, choices });
+    return result.ok ? [Math.round(result.price * 100)] : [];
+  });
+  return prices.length > 0 ? Math.min(...prices) : null;
+}
+
 export function readBespokeConfig(metadata?: Record<string, unknown> | null): BespokeConfig | null {
   const parsed = bespokeConfigSchema.safeParse(metadata?.bespoke);
   return parsed.success ? parsed.data : null;

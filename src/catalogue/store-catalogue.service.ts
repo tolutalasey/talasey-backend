@@ -5,7 +5,12 @@ import type { ColourOfferDto, StoreProduct } from './catalogue.schemas.js';
 import { ColourSetRepository } from './colour-sets/colour-set.repository.js';
 import type { CatalogueProduct } from './product.js';
 import { ProductRepository } from './product.repository.js';
-import { priceBespoke, readBespokeConfig, type BespokeSelection } from './bespoke/pricing.js';
+import {
+  priceBespoke,
+  readBespokeConfig,
+  startingPricePence,
+  type BespokeSelection,
+} from './bespoke/pricing.js';
 import { coloursFor } from './rules/colour-rules.js';
 
 const CACHE_SECONDS = 300;
@@ -30,8 +35,17 @@ function measurementsOf(bespoke: unknown): StoreProduct['measurements'] {
   };
 }
 
+// A made-to-measure product's price and weight depend on the sizes the shopper enters, so its
+// stored price and weight are replaced by the calculator's starting price and no weight.
+function madeToMeasureStart(product: CatalogueProduct): { pricePence: number | null } | null {
+  if (product.pageType !== '2') return null;
+  const config = readBespokeConfig({ bespoke: product.bespoke });
+  return config ? { pricePence: startingPricePence(config) } : null;
+}
+
 export function toStoreProduct(product: CatalogueProduct): StoreProduct {
   const managed = product.stockMode !== 'made_to_order';
+  const start = madeToMeasureStart(product);
   return {
     id: product.id,
     handle: product.handle,
@@ -68,15 +82,15 @@ export function toStoreProduct(product: CatalogueProduct): StoreProduct {
       sku: variant.sku,
       barcode: variant.barcode,
       options: variant.options,
-      pricePence: variant.pricePence,
-      wasPricePence: variant.wasPricePence,
+      pricePence: start ? start.pricePence : variant.pricePence,
+      wasPricePence: start ? null : variant.wasPricePence,
       stock: {
         managed,
         quantity: managed ? variant.stockQuantity : null,
         backorder: product.stockMode === 'stocked_then_made_to_order',
       },
       coverageM2: variant.coverageM2,
-      weightKg: variant.weightKg,
+      weightKg: start ? null : variant.weightKg,
       piecesPerPack: variant.piecesPerPack,
       thicknessMm: variant.thicknessMm,
       packContents: (variant.packContents ?? '')

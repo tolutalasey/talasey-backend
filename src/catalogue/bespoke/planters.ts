@@ -90,7 +90,7 @@ SIZE = W + D + H;
 LONGEST = max(W, D);
 ${costing}`,
   dimensions: {
-    W: { label: 'Length', min: 400, max: 2400, step: 1 },
+    W: { label: 'Length', min: 400, max: 2500, step: 1 },
     D: { label: 'Width', min: 300, max: 2400, step: 1 },
     H: { label: 'Height', min: 300, max: 1000, step: 1 },
   },
@@ -108,8 +108,8 @@ SIZE = W + L + H;
 LONGEST = max(W, L);
 ${costing}`,
   dimensions: {
-    W: { label: 'Length 1', min: 600, max: 2400, step: 1 },
-    L: { label: 'Length 2', min: 600, max: 2400, step: 1 },
+    W: { label: 'Length 1', min: 600, max: 2500, step: 1 },
+    L: { label: 'Length 2', min: 600, max: 2500, step: 1 },
     D: { label: 'Width', min: 300, max: 1000, step: 1 },
     H: { label: 'Height', min: 300, max: 1000, step: 1 },
   },

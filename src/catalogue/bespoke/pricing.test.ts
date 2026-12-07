@@ -4,6 +4,7 @@ import {
   checkBespokeConfig,
   priceBespoke,
   readBespokeConfig,
+  startingPricePence,
 } from './pricing.js';
 import { linea, sienna } from './planters.js';
 
@@ -124,5 +125,26 @@ describe('checkBespokeConfig', () => {
 
   it('refuses a formula that prices the smallest size at nothing', () => {
     expect(checkBespokeConfig({ ...simple, formula: 'COAT' }).ok).toBe(false);
+  });
+});
+
+describe('startingPricePence', () => {
+  it('is the smallest size with the cheapest choices', () => {
+    const cheapest = Math.min(
+      ...['Yes', 'No'].map((HOLES) => {
+        const result = priceBespoke(sienna, {
+          dimensions: { W: 400, D: 300, H: 300 },
+          choices: { FIN: 'Weathered steel', FEET: 'No', HOLES },
+        });
+        return result.ok ? Math.round(result.price * 100) : Infinity;
+      }),
+    );
+    expect(startingPricePence(sienna)).toBe(cheapest);
+  });
+
+  it('lets the longest planter length be 2.5 metres', () => {
+    expect(sienna.dimensions.W?.max).toBe(2500);
+    expect(linea.dimensions.W?.max).toBe(2500);
+    expect(linea.dimensions.L?.max).toBe(2500);
   });
 });
