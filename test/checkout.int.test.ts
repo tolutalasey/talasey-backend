@@ -14,7 +14,7 @@ const address = {
   phone: '07700 900123',
 };
 const access = { vehicleAccess: 'rigid', hardStanding: true, kerbsideOk: false };
-const smallest = { FIN: 'Mild steel', FEET: 'No', CASTORS: 'No', DRAIN: 'No' };
+const smallest = { FIN: 'Weathered steel', FEET: 'No', HOLES: 'No' };
 
 describe.skipIf(!databaseUrl)('basket, checkout and orders', () => {
   let app: NestExpressApplication;
@@ -78,19 +78,23 @@ describe.skipIf(!databaseUrl)('basket, checkout and orders', () => {
         .post(basket('/bespoke-items'))
         .send({
           variantId: linea,
-          dimensions: { W: 1000, D: 1000, H: 500, L: 1000 },
+          dimensions: { W: 1000, D: 300, H: 400, L: 1000 },
           choices: smallest,
         })
         .expect(201);
       expect(body.lines.map((line: { unitPricePence: number }) => line.unitPricePence)).toEqual([
-        102243, 106859, 95171,
+        94317, 98302, 45300,
       ]);
 
       const { body: quote } = await http()
         .post('/store/products/sienna-planter/bespoke-quote')
         .send({ dimensions, choices: smallest })
         .expect(200);
-      expect(quote.pricePence).toBe(102243);
+      expect(quote.pricePence).toBe(94317);
+      const { body: shape } = await http().get('/store/products/linea-planter').expect(200);
+      expect(
+        shape.measurements.dimensions.map((size: { label: string }) => size.label),
+      ).toEqual(['Length 1', 'Length 2', 'Width', 'Height']);
       await http()
         .post(basket('/bespoke-items'))
         .send({ variantId: sienna, dimensions: { W: 100, D: 1600, H: 900 }, choices: smallest })

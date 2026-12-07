@@ -8,29 +8,29 @@ import {
 import { linea, sienna } from './planters.js';
 
 describe('priceBespoke', () => {
-  it('matches the Sienna prices checked against Audra’s sheet', () => {
+  it('matches the Sienna retail prices from Amy’s planter calculator', () => {
     const base = { dimensions: { W: 1600, D: 1600, H: 900 } };
     expect(
       priceBespoke(sienna, {
         ...base,
-        choices: { FIN: 'Mild steel', FEET: 'No', CASTORS: 'No', DRAIN: 'No' },
+        choices: { FIN: 'Weathered steel', FEET: 'No', HOLES: 'Yes' },
       }),
-    ).toEqual({ ok: true, price: 1022.43 });
+    ).toEqual({ ok: true, price: 956.99 });
     expect(
       priceBespoke(sienna, {
         ...base,
-        choices: { FIN: 'Mild steel', FEET: 'Yes', CASTORS: 'No', DRAIN: 'No' },
+        choices: { FIN: 'Weathered steel', FEET: 'Yes', HOLES: 'Yes' },
       }),
-    ).toEqual({ ok: true, price: 1068.59 });
+    ).toEqual({ ok: true, price: 996.83 });
   });
 
-  it('matches the Linea price checked against Audra’s sheet', () => {
+  it('matches the Linea retail price from Amy’s L-shaped planter calculator', () => {
     expect(
       priceBespoke(linea, {
-        dimensions: { W: 1000, D: 1000, H: 500, L: 1000 },
-        choices: { FIN: 'Mild steel', FEET: 'No', CASTORS: 'No', DRAIN: 'No' },
+        dimensions: { W: 1000, L: 1000, D: 300, H: 400 },
+        choices: { FIN: 'Weathered steel', FEET: 'No', HOLES: 'Yes' },
       }),
-    ).toEqual({ ok: true, price: 951.71 });
+    ).toEqual({ ok: true, price: 462.2 });
   });
 
   it('lists every problem with the measurements and choices', () => {
@@ -41,14 +41,13 @@ describe('priceBespoke', () => {
     expect(result).toEqual({
       ok: false,
       problems: [
-        'Width must be between 400 and 2400 mm.',
+        'Length must be between 400 and 2400 mm.',
+        'Width must be in steps of 1 mm.',
         'Enter the height.',
-        'Depth must be in steps of 1 mm.',
         'This product has no X measurement.',
         'Choose an option for finish.',
         'Choose an option for feet.',
-        'Choose an option for castors.',
-        'Choose an option for drainage.',
+        'Choose an option for drainage holes.',
       ],
     });
   });

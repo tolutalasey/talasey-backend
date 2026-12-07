@@ -13,7 +13,7 @@ export const BESPOKE_HANDLE = 'sienna-planter';
 export const LINEA_HANDLE = 'linea-planter';
 export const SPACERS_HANDLE = 'porcelain-tile-spacers';
 
-const smallest = { FIN: 'Mild steel', FEET: 'No', CASTORS: 'No', DRAIN: 'No' };
+const smallest = { FIN: 'Weathered steel', FEET: 'No', HOLES: 'No' };
 const fromPrice = (result: ReturnType<typeof priceBespoke>) =>
   result.ok ? Math.round(result.price * 100) : null;
 
@@ -132,7 +132,7 @@ export function sampleProducts(): ProductState[] {
       handle: BESPOKE_HANDLE,
       title: 'Sienna planter',
       description:
-        'Steel planter made to your measurements in mild steel, corten or powder-coated steel.',
+        'Steel planter made to your measurements in weathered steel, corten or powder-coated steel.',
       pageType: '2',
       stockMode: 'made_to_order',
       leadTimeMinDays: 15,

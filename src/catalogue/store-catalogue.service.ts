@@ -10,7 +10,8 @@ import { coloursFor } from './rules/colour-rules.js';
 
 const CACHE_SECONDS = 300;
 
-const MEASUREMENT_ORDER = ['W', 'D', 'H', 'L'];
+// Lengths first, then width and height: Length, Width, Height; or Length 1, Length 2, Width, Height.
+const MEASUREMENT_ORDER = ['W', 'L', 'D', 'H'];
 
 // The fields a made-to-measure product asks for, without the formula or the prices behind it.
 function measurementsOf(bespoke: unknown): StoreProduct['measurements'] {
