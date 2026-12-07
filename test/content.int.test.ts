@@ -122,13 +122,17 @@ describe.skipIf(!databaseUrl)('content and publishing', () => {
       .set('authorization', editor);
     const id = list.find((entry: { key: string }) => entry.key === slug).id;
     const save = (data: typeof guide) =>
-      http().put(`/content/documents/${id}`).set('authorization', editor).send({ data }).expect(200);
+      http()
+        .put(`/content/documents/${id}`)
+        .set('authorization', editor)
+        .send({ data })
+        .expect(200);
 
     expect((await save({ ...guide, title: 'Changed for a moment' })).body.status).toBe('changed');
     expect((await save(guide)).body.status).toBe('published');
   });
 
-  it('makes a new entry\'s web address from its title', async () => {
+  it("makes a new entry's web address from its title", async () => {
     const title = `Laying sleepers ${Date.now().toString(36)}`;
     const { body } = await http()
       .post('/content/documents')
@@ -194,7 +198,10 @@ describe.skipIf(!databaseUrl)('content and publishing', () => {
   });
 
   it('says which fields each type needs before publishing', async () => {
-    const { body } = await http().get('/content/types').set('authorization', contributor).expect(200);
+    const { body } = await http()
+      .get('/content/types')
+      .set('authorization', contributor)
+      .expect(200);
     const news = body.find((type: { type: string }) => type.type === 'news-post');
     expect(news.required).toEqual(['title', 'publishedOn', 'body']);
   });

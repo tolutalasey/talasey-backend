@@ -60,9 +60,7 @@ function savedOrThrow(result: ProductResult): CatalogueProduct {
 @Controller('admin')
 @StaffOnly('catalogue')
 export class ProductAdminController {
-  constructor(
-    private readonly products: ProductAdminService,
-  ) {}
+  constructor(private readonly products: ProductAdminService) {}
 
   @Get('products')
   @AcceptsQuery(productSearchSchema)

@@ -92,9 +92,12 @@ describe.skipIf(!databaseUrl)('basket, checkout and orders', () => {
         .expect(200);
       expect(quote.pricePence).toBe(94317);
       const { body: shape } = await http().get('/store/products/linea-planter').expect(200);
-      expect(
-        shape.measurements.dimensions.map((size: { label: string }) => size.label),
-      ).toEqual(['Length 1', 'Length 2', 'Width', 'Height']);
+      expect(shape.measurements.dimensions.map((size: { label: string }) => size.label)).toEqual([
+        'Length 1',
+        'Length 2',
+        'Width',
+        'Height',
+      ]);
       await http()
         .post(basket('/bespoke-items'))
         .send({ variantId: sienna, dimensions: { W: 100, D: 1600, H: 900 }, choices: smallest })

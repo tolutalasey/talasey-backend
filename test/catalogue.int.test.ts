@@ -95,7 +95,9 @@ describe.skipIf(!databaseUrl)('catalogue', () => {
       const { body: saved } = await http().get(`/admin/products/${id}`).set('authorization', staff);
       expect(saved.variants[0]).toMatchObject({ piecesPerPack: 24, thicknessMm: 20 });
       const { body: shown } = await http().get('/store/products/pavetuf-jointing-compound');
-      const variant = shown.variants.find((each: { id: string }) => each.id === saved.variants[0].id);
+      const variant = shown.variants.find(
+        (each: { id: string }) => each.id === saved.variants[0].id,
+      );
       expect(variant).toMatchObject({
         piecesPerPack: 24,
         thicknessMm: 20,
