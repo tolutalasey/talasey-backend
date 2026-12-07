@@ -1880,3 +1880,15 @@ export function problemsOf(definition: ContentType, data: unknown): string[] {
   if (result.success) return [];
   return [...new Set(result.error.issues.map((issue) => issue.message))];
 }
+
+// The fields that must be filled before an entry can be published, for the editor's checklist.
+// The web address is left out: a new entry gets one from its title.
+export function requiredFields(type: ContentType): string[] {
+  const object = type.schema as { shape?: Record<string, z.ZodType>; in?: { shape?: unknown } };
+  const shape = (object.shape ?? object.in?.shape) as Record<string, z.ZodType> | undefined;
+  if (!shape) return [];
+  return type.fields
+    .filter((field) => field.kind !== 'section' && field.name !== 'slug')
+    .map((field) => field.name)
+    .filter((name) => shape[name] && !shape[name].safeParse(undefined).success);
+}

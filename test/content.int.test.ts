@@ -193,6 +193,12 @@ describe.skipIf(!databaseUrl)('content and publishing', () => {
       .expect(200);
   });
 
+  it('says which fields each type needs before publishing', async () => {
+    const { body } = await http().get('/content/types').set('authorization', contributor).expect(200);
+    const news = body.find((type: { type: string }) => type.type === 'news-post');
+    expect(news.required).toEqual(['title', 'publishedOn', 'body']);
+  });
+
   it('keeps catalogue staff out of content', async () => {
     const catalogue = await signIn(app, 'catalogue');
     await http().get('/content/types').set('authorization', catalogue).expect(403);

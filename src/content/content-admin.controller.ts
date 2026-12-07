@@ -22,7 +22,7 @@ import {
   ValidParam,
   ValidQuery,
 } from '../common/contract.js';
-import { CONTENT_TYPES, contentType, keyOf, problemsOf } from './content-types.js';
+import { CONTENT_TYPES, contentType, keyOf, problemsOf, requiredFields } from './content-types.js';
 import { ContentPreviewService } from './content-preview.service.js';
 import type { ContentDocument } from './content.repository.js';
 import {
@@ -76,13 +76,14 @@ export class ContentAdminController {
   @Get('types')
   @Returns(z.array(contentTypeSchema))
   types(@CurrentStaff() user: StaffUser): z.infer<typeof contentTypeSchema>[] {
-    return CONTENT_TYPES.map(({ type, label, singleton, locked, fields }) => ({
-      type,
-      label,
-      singleton,
-      locked,
-      fields,
-      canPublish: canPublish({ locked } as never, user.role),
+    return CONTENT_TYPES.map((definition) => ({
+      type: definition.type,
+      label: definition.label,
+      singleton: definition.singleton,
+      locked: definition.locked,
+      fields: definition.fields,
+      required: requiredFields(definition),
+      canPublish: canPublish({ locked: definition.locked } as never, user.role),
     }));
   }
 

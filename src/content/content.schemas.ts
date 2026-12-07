@@ -9,6 +9,7 @@ export const contentTypeSchema = z.object({
   locked: z.boolean(),
   canPublish: z.boolean().describe('Whether the signed-in user can publish this type'),
   fields: z.array(data).describe('Field descriptions the editing form is drawn from'),
+  required: z.array(z.string()).describe('Fields that must be filled before publishing'),
 });
 
 export const contentSummarySchema = z.object({

@@ -7484,6 +7484,13 @@
                           "additionalProperties": {}
                         },
                         "description": "Field descriptions the editing form is drawn from"
+                      },
+                      "required": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Fields that must be filled before publishing"
                       }
                     },
                     "required": [
@@ -7492,7 +7499,8 @@
                       "singleton",
                       "locked",
                       "canPublish",
-                      "fields"
+                      "fields",
+                      "required"
                     ],
                     "additionalProperties": false
                   }
