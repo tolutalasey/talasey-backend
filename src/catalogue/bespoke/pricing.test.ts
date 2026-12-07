@@ -142,9 +142,9 @@ describe('startingPricePence', () => {
     expect(startingPricePence(sienna)).toBe(cheapest);
   });
 
-  it('lets the longest planter length be 2.5 metres', () => {
-    expect(sienna.dimensions.W?.max).toBe(2500);
-    expect(linea.dimensions.W?.max).toBe(2500);
-    expect(linea.dimensions.L?.max).toBe(2500);
+  it('lets every planter measurement go up to 2.5 metres', () => {
+    for (const planter of [sienna, linea]) {
+      for (const limits of Object.values(planter.dimensions)) expect(limits.max).toBe(2500);
+    }
   });
 });
