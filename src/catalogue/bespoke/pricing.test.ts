@@ -42,7 +42,7 @@ describe('priceBespoke', () => {
     expect(result).toEqual({
       ok: false,
       problems: [
-        'Length must be between 400 and 2400 mm.',
+        'Length must be between 400 and 2500 mm.',
         'Width must be in steps of 1 mm.',
         'Enter the height.',
         'This product has no X measurement.',

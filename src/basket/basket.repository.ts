@@ -69,6 +69,7 @@ export class BasketRepository {
         handle: products.handle,
         productTitle: products.title,
         published: products.published,
+        sellOnline: products.sellOnline,
         pageType: products.pageType,
         stockMode: products.stockMode,
         variantTitle: variants.title,

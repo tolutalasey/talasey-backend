@@ -15,7 +15,10 @@ export function lineProblems(basket: Basket): string[] {
   }
   for (const line of basket.lines) {
     if (!line.published) problems.push(`${line.productTitle} is no longer available.`);
-    else if (line.unitPricePence === null) problems.push(`${line.productTitle} has no price yet.`);
+    else if (!line.sellOnline) {
+      problems.push(`${line.productTitle} is only sold through our stockists.`);
+    } else if (line.unitPricePence === null)
+      problems.push(`${line.productTitle} has no price yet.`);
   }
   const checked = new Set<string>();
   for (const line of basket.lines) {

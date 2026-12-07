@@ -25,6 +25,8 @@ export interface BasketLine {
   variantTitle: string;
   sku: string | null;
   published: boolean;
+  // Off when the product is only bought from a stockist.
+  sellOnline: boolean;
   pageType: PageType | null;
   stockMode: StockMode;
   stockQuantity: number;

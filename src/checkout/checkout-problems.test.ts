@@ -16,6 +16,7 @@ const line: BasketLine = {
   variantTitle: '600 × 600 mm',
   sku: 'POR-SLV-600',
   published: true,
+  sellOnline: true,
   pageType: '1A',
   stockMode: 'stocked',
   stockQuantity: 5,
@@ -113,11 +114,13 @@ describe('checkout problems', () => {
         lines: [
           { ...line, unitPricePence: null },
           { ...line, id: 'l3', variantId: 'v3', published: false },
+          { ...line, id: 'l4', variantId: 'v4', sellOnline: false },
         ],
       }),
     ).toEqual([
       'Silver grey porcelain paving has no price yet.',
       'Silver grey porcelain paving is no longer available.',
+      'Silver grey porcelain paving is only sold through our stockists.',
     ]);
   });
 });
