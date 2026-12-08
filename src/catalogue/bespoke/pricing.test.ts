@@ -7,7 +7,7 @@ import {
   readBespokeConfig,
   startingPricePence,
 } from './pricing.js';
-import { linea, sienna } from './planters.js';
+import { linea, orta, sienna } from './planters.js';
 
 describe('priceBespoke', () => {
   it('matches the Sienna retail prices from Amy’s planter calculator', () => {
@@ -144,7 +144,7 @@ describe('startingPricePence', () => {
   });
 
   it('lets every planter measurement go up to 2.5 metres', () => {
-    for (const planter of [sienna, linea]) {
+    for (const planter of [sienna, linea, orta]) {
       for (const limits of Object.values(planter.dimensions)) expect(limits.max).toBe(2500);
     }
   });
@@ -157,5 +157,16 @@ describe('labelledChoices', () => {
       Finish: 'Powder coated',
       FEET: 'No',
     });
+  });
+});
+
+describe('the round Orta planter', () => {
+  it('matches Audra’s round calculator at a 48% margin', () => {
+    expect(
+      priceBespoke(orta, {
+        dimensions: { W: 600, H: 450 },
+        choices: { FIN: 'Powder coated', FEET: 'Yes', HOLES: 'Yes' },
+      }),
+    ).toEqual({ ok: true, price: 501.55 });
   });
 });

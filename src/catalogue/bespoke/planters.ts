@@ -29,8 +29,8 @@ const choices = [
 ];
 
 // The workshop settings from Amy's planter calculators (Dec 2026), named so staff can change
-// them in the formula on the pricing page.
-const settings = `STEEL_TONNE = 1100;
+// them in the formula on the pricing page. Each calculator sets its own retail margin.
+const settings = (margin: number) => `STEEL_TONNE = 1100;
 CORTEN_TONNE = 2200;
 THICKNESS = 3;
 FLANGE = 25;
@@ -52,7 +52,7 @@ T_FEET = 20;
 T_HOLE_1 = 10;
 T_HOLE_2 = 15;
 SCALE = 100;
-MARGIN = 44;
+MARGIN = ${margin};
 VAT = 20;
 COAT_RATE = 26.11;
 COATER_TRIP = 100;
@@ -63,10 +63,10 @@ PALLET = 6;
 WRAP = 5;`;
 
 // The shared part: one planter on its own pallet, priced at retail inc VAT. Each shape sets
-// AREA (m²), WELD_M (metres of weld), SIZE (the lengths and height added up) and LONGEST.
-const costing = `KG = AREA * THICKNESS * 7.85;
-TONNE = if(FIN > 2.5, CORTEN_TONNE, STEEL_TONNE);
-STEEL = KG * (1 + OFFCUTS / 100) * TONNE / 1000 + FEET * FEET_MATERIAL + PLATE_MATERIAL;
+// AREA (m² to coat), BUY_KG (steel bought, offcuts included), WELD_M (metres of weld), SIZE
+// (the measurements its labour times grow with) and LONGEST.
+const costing = `TONNE = if(FIN > 2.5, CORTEN_TONNE, STEEL_TONNE);
+STEEL = BUY_KG * TONNE / 1000 + FEET * FEET_MATERIAL + PLATE_MATERIAL;
 WELD = WELD_M * WELD_RATE;
 K = 1 + (max(1, SIZE / 900) - 1) * SCALE / 100;
 HOLE = HOLES * if(LONGEST > 1000, T_HOLE_2, T_HOLE_1);
@@ -83,8 +83,9 @@ COST / (1 - MARGIN / 100) * (1 + VAT / 100)`;
 // Rectangular: four sides with a top flange, and a base.
 export const sienna = bespokeConfigSchema.parse({
   unit: 'mm',
-  formula: `${settings}
+  formula: `${settings(44)}
 AREA = (2 * (W + D) * (H + FLANGE) + W * D) / 1000000;
+BUY_KG = AREA * (1 + OFFCUTS / 100) * THICKNESS * 7.85;
 WELD_M = (4 * H + 2 * (W + D) + 4 * FLANGE) / 1000;
 SIZE = W + D + H;
 LONGEST = max(W, D);
@@ -100,9 +101,10 @@ ${costing}`,
 // L-shaped: six sides with a top flange, and an L-shaped base. Both arms are D wide.
 export const linea = bespokeConfigSchema.parse({
   unit: 'mm',
-  formula: `${settings}
+  formula: `${settings(44)}
 PERIMETER = 2 * (W + L);
 AREA = (PERIMETER * (H + FLANGE) + W * D + (L - D) * D) / 1000000;
+BUY_KG = AREA * (1 + OFFCUTS / 100) * THICKNESS * 7.85;
 WELD_M = (6 * H + PERIMETER + 6 * FLANGE) / 1000;
 SIZE = W + L + H;
 LONGEST = max(W, L);
@@ -112,6 +114,25 @@ ${costing}`,
     L: { label: 'Length 2', min: 600, max: 2500, step: 1 },
     D: { label: 'Width', min: 300, max: 2500, step: 1 },
     H: { label: 'Height', min: 300, max: 2500, step: 1 },
+  },
+  choices,
+});
+
+// Round: one rolled side with a top flange, and a disc base cut from a square blank. Audra's
+// round calculator (Dec 2026) sells at a 48% margin.
+export const orta = bespokeConfigSchema.parse({
+  unit: 'mm',
+  formula: `${settings(48)}
+SIDE = 3.14159265 * W * (H + FLANGE) / 1000000;
+AREA = SIDE + 3.14159265 * W * W / 4 / 1000000;
+BUY_KG = (SIDE * (1 + OFFCUTS / 100) + W * W / 1000000) * THICKNESS * 7.85;
+WELD_M = (H + FLANGE + 3.14159265 * W) / 1000;
+SIZE = 2 * W + H;
+LONGEST = W;
+${costing}`,
+  dimensions: {
+    W: { label: 'Diameter', min: 100, max: 2500, step: 1 },
+    H: { label: 'Height', min: 100, max: 2500, step: 1 },
   },
   choices,
 });
