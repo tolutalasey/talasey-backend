@@ -17,6 +17,9 @@ export interface ColourOffer {
   colours: ColourChoice[];
 }
 
+const sameAnswer = (picked: string | undefined, wanted: string | null) =>
+  picked !== undefined && picked.trim().toLowerCase() === (wanted ?? '').trim().toLowerCase();
+
 // A colour set applies when the rule's option has its value, for example "show when Finish is
 // Powder coated". A rule with no option applies to every variant.
 export function coloursFor(
@@ -24,7 +27,7 @@ export function coloursFor(
   selected: Record<string, string>,
 ): ColourOffer | null {
   if (!rule || rule.colours.length === 0) return null;
-  if (rule.option && selected[rule.option] !== rule.value) return null;
+  if (rule.option && !sameAnswer(selected[rule.option], rule.value)) return null;
   return { required: rule.required, colours: rule.colours };
 }
 

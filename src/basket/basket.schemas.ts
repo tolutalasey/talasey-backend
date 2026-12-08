@@ -43,6 +43,7 @@ export const bespokeItemSchema = z.object({
   quantity: z.number().int().positive().max(99).default(1),
   dimensions: z.record(z.string(), z.number()),
   choices: z.record(z.string(), z.string()).default({}),
+  colourId: z.uuid().optional(),
   unitPricePence: z
     .number()
     .optional()

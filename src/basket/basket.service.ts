@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import {
+  labelledChoices,
   priceBespoke,
   readBespokeConfig,
   type BespokeSelection,
@@ -82,7 +83,7 @@ export class BasketService {
   // browser showed.
   async addBespoke(
     basketId: string,
-    item: { variantId: string; quantity: number } & BespokeSelection,
+    item: { variantId: string; quantity: number; colourId?: string } & BespokeSelection,
   ): Promise<BasketChange> {
     return this.change(basketId, async () => {
       const found = await this.sellable(item.variantId, { allowUnpriced: true });
@@ -93,10 +94,17 @@ export class BasketService {
       }
       const priced = priceBespoke(config, item);
       if (!priced.ok) return priced.problems.join(' ');
+      const colour = colourProblem(
+        await this.colourRule(found.product),
+        labelledChoices(config, item.choices),
+        { colour_id: item.colourId },
+      );
+      if (colour) return colour;
       return [
         {
           variantId: item.variantId,
           quantity: item.quantity,
+          colourId: item.colourId ?? null,
           unitPricePence: Math.round(priced.price * 100),
           bespoke: {
             unit: config.unit,

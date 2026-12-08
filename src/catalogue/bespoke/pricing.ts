@@ -94,6 +94,25 @@ export function priceBespoke(
   }
 }
 
+// The answers keyed by both the question's short name and its label, such as FIN and Finish, so
+// a colour set can be tied to "Finish is Powder coated" as on any other product.
+export function labelledChoices(
+  config: BespokeConfig,
+  choices: Record<string, string>,
+): Record<string, string> {
+  return Object.fromEntries(
+    config.choices.flatMap((choice) => {
+      const answer = choices[choice.name];
+      return answer === undefined
+        ? []
+        : [
+            [choice.name, answer],
+            [choice.label, answer],
+          ];
+    }),
+  );
+}
+
 function answerCombinations(choices: BespokeConfig['choices']): Record<string, string>[] {
   return choices.reduce<Record<string, string>[]>(
     (combinations, choice) =>

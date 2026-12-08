@@ -166,6 +166,50 @@ describe.skipIf(!databaseUrl)('basket, checkout and orders', () => {
       expect(body.lines[0]).toMatchObject({ colour: 'Jet black', quantity: 2 });
     });
 
+    it('asks for a powder-coat colour on a made-to-measure planter only when that finish is chosen', async () => {
+      const staff = await signIn(app, 'catalogue');
+      const { body: set } = await http()
+        .post('/admin/colour-sets')
+        .set('authorization', staff)
+        .send({ name: `Planters ${Date.now()}`, colours: [{ name: 'Moss green', hex: '#2E3A23' }] })
+        .expect(201);
+      const { body: shop } = await http().get('/store/products/sienna-planter').expect(200);
+      const { body: saved } = await http()
+        .get(`/admin/products/${shop.id}`)
+        .set('authorization', staff)
+        .expect(200);
+      const { id, attributes, pimSku, updatedAt, problems, ...product } = saved;
+      await http()
+        .put(`/admin/products/${id}`)
+        .set('authorization', staff)
+        .send({
+          ...product,
+          colourSetId: set.id,
+          colourOption: 'Finish',
+          colourOptionValue: 'Powder Coated',
+        })
+        .expect(200);
+      const sienna = await variantOf('sienna-planter');
+      const dimensions = { W: 1600, D: 1600, H: 900 };
+      const powder = { ...smallest, FIN: 'Powder coated' };
+      const green = set.colours[0].id;
+
+      await http()
+        .post(basket('/bespoke-items'))
+        .send({ variantId: sienna, dimensions, choices: powder })
+        .expect(422)
+        .expect(({ body }) => expect(body.message).toBe('Choose a colour.'));
+      await http()
+        .post(basket('/bespoke-items'))
+        .send({ variantId: sienna, dimensions, choices: smallest, colourId: green })
+        .expect(422);
+      const { body } = await http()
+        .post(basket('/bespoke-items'))
+        .send({ variantId: sienna, dimensions, choices: powder, colourId: green })
+        .expect(201);
+      expect(body.lines[0]).toMatchObject({ colour: 'Moss green' });
+    });
+
     it('3. will not place a pallet order without a held day and lorry access answers', async () => {
       await palletBasket();
       const { body } = await http().post(basket('/complete')).send({}).expect(422);

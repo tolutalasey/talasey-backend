@@ -3,6 +3,7 @@ import {
   bespokeConfigSchema,
   checkBespokeConfig,
   priceBespoke,
+  labelledChoices,
   readBespokeConfig,
   startingPricePence,
 } from './pricing.js';
@@ -146,5 +147,15 @@ describe('startingPricePence', () => {
     for (const planter of [sienna, linea]) {
       for (const limits of Object.values(planter.dimensions)) expect(limits.max).toBe(2500);
     }
+  });
+});
+
+describe('labelledChoices', () => {
+  it('names each answer by the question’s short name and its label', () => {
+    expect(labelledChoices(sienna, { FIN: 'Powder coated', FEET: 'No' })).toMatchObject({
+      FIN: 'Powder coated',
+      Finish: 'Powder coated',
+      FEET: 'No',
+    });
   });
 });

@@ -18,6 +18,10 @@ describe('coloursFor', () => {
     expect(coloursFor(rule, {})).toBeNull();
   });
 
+  it('matches the option’s value whatever its letter case', () => {
+    expect(coloursFor(rule, { Finish: 'Powder Coated' })).not.toBeNull();
+  });
+
   it('applies to every variant when the rule has no option', () => {
     expect(coloursFor({ ...rule, option: null, value: null }, {})?.colours).toHaveLength(1);
   });
