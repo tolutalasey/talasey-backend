@@ -38,7 +38,7 @@ export class ProductAdminService implements OnModuleInit {
       current: (executor, id) => this.products.load(id, executor),
       restore: async (executor, id, state) => {
         if (state) {
-          const problems = productProblems(state, await this.colourIds(state, executor));
+          const problems = productProblems(state, ...(await this.colourSet(state, executor)));
           if (problems.length > 0) return problems;
         }
         const current = await this.products.load(id, executor);
@@ -183,7 +183,7 @@ export class ProductAdminService implements OnModuleInit {
         const before = isNew ? null : await this.products.load(id, tx);
         if (!isNew && !before) return { status: 'not-found' };
         const state = build(before);
-        const problems = productProblems(state, await this.colourIds(state, tx));
+        const problems = productProblems(state, ...(await this.colourSet(state, tx)));
         if (problems.length > 0) return { status: 'invalid', problems };
 
         await this.products.save(tx, id, state);
@@ -201,10 +201,13 @@ export class ProductAdminService implements OnModuleInit {
     }
   }
 
-  private async colourIds(state: ProductState, executor: Executor) {
-    if (!state.colourSetId) return new Set<string>();
-    const set = await this.colourSets.find(state.colourSetId, executor);
-    return new Set(set?.colours.map((colour) => colour.id) ?? []);
+  private async colourSet(
+    state: ProductState,
+    executor: Executor,
+  ): Promise<[ids: Set<string>, names: string[]]> {
+    if (!state.colourSetId) return [new Set(), []];
+    const colours = (await this.colourSets.find(state.colourSetId, executor))?.colours ?? [];
+    return [new Set(colours.map((colour) => colour.id)), colours.map((colour) => colour.name)];
   }
 
   private log(

@@ -4,8 +4,13 @@ import { productCatalogueProblems } from './snapshot-checks.js';
 
 const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-// Everything that must be true before a product is saved, in words staff can act on.
-export function productProblems(product: ProductState, colourIds: Set<string>): string[] {
+// Everything that must be true before a product is saved, in words staff can act on. A photo can
+// show a colour from the product's colour set as well as one of its own options.
+export function productProblems(
+  product: ProductState,
+  colourIds: Set<string>,
+  colourNames: string[] = [],
+): string[] {
   const problems: string[] = [];
   if (!product.title.trim()) problems.push('Give the product a name');
   if (!HANDLE.test(product.handle)) {
@@ -54,6 +59,8 @@ export function productProblems(product: ProductState, colourIds: Set<string>): 
   }
 
   const optionValues = new Map(product.options.map((option) => [option.title, option.values]));
+  if (!optionValues.has('Colour') && colourNames.length > 0)
+    optionValues.set('Colour', colourNames);
   for (const image of product.images) {
     if (!image.alt.trim()) problems.push('Every photo needs a description (alt text)');
     if (image.shows && !optionValues.get(image.shows.option)?.includes(image.shows.value)) {

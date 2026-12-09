@@ -53,6 +53,19 @@ describe('productProblems', () => {
     expect(productProblems(product, new Set())).toEqual([]);
   });
 
+  it('lets a photo show a colour from the colour set', () => {
+    const photo = {
+      url: '/uploads/blue.jpg',
+      alt: 'Pigeon blue planter',
+      shows: { option: 'Colour', value: 'Pigeon blue' },
+    };
+    const withPhoto = { ...product, images: [photo] };
+    expect(productProblems(withPhoto, new Set(), ['Pigeon blue', 'Jet black'])).toEqual([]);
+    expect(productProblems(withPhoto, new Set(), ['Jet black'])).toEqual([
+      "A photo is set to show Colour: Pigeon blue, which the product doesn't offer",
+    ]);
+  });
+
   it('checks the web address, photos and option values', () => {
     expect(
       productProblems(
