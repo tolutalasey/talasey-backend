@@ -46,3 +46,4 @@ One short record per decision. We never rewrite one; a new record replaces it, a
 | [0040 Content releases](0040-content-releases.md)                                         | Accepted                                                  |
 | [0041 A JavaScript budget we can keep](0041-javascript-budget.md)                         | Accepted                                                  |
 | [0042 Shop data cached where every server can see it](0042-shared-page-data-cache.md)     | Accepted                                                  |
+| [0043 Speed checked after every deploy](0043-speed-check-after-deploy.md)                 | Accepted                                                  |
