@@ -93,6 +93,16 @@ export class ProductAdminController {
     );
   }
 
+  @Post('products/:id/duplicate')
+  @Returns(adminProductSchema, 201)
+  @Fails([404, 'No such product'], [422, 'Something needs fixing before it can be saved'])
+  async duplicate(
+    @ValidParam('id', z.uuid()) id: string,
+    @CurrentStaff() actor: StaffUser,
+  ): Promise<AdminProduct> {
+    return toAdminProduct(savedOrThrow(await this.products.duplicate(id, actor)), []);
+  }
+
   // The product as the shop would show it, published or not, for the editor's page preview.
   @Get('products/:id/as-shown')
   @Returns(storeProductSchema)

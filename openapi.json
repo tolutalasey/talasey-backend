@@ -5777,6 +5777,475 @@
         ]
       }
     },
+    "/admin/products/{id}/duplicate": {
+      "post": {
+        "operationId": "ProductAdminController_duplicate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "handle": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "subtitle": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "brand": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "published": {
+                      "type": "boolean"
+                    },
+                    "pageType": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "2",
+                        "3",
+                        "4",
+                        "1A",
+                        "1B"
+                      ]
+                    },
+                    "stockMode": {
+                      "type": "string",
+                      "enum": [
+                        "stocked",
+                        "made_to_order",
+                        "stocked_then_made_to_order"
+                      ]
+                    },
+                    "leadTimeMinDays": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "leadTimeMaxDays": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "categoryId": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "swatches": {
+                            "description": "A small picture for each value, such as a colour, by value",
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "values"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "colourSetId": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "colourOption": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "colourOptionValue": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "colourRequired": {
+                      "type": "boolean"
+                    },
+                    "colourLabel": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "sellOnline": {
+                      "default": true,
+                      "type": "boolean"
+                    },
+                    "position": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9999
+                    },
+                    "offlineAction": {
+                      "default": "stockist",
+                      "type": "string",
+                      "enum": [
+                        "stockist",
+                        "installer",
+                        "showroom"
+                      ]
+                    },
+                    "bespoke": {
+                      "nullable": true
+                    },
+                    "variants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "sku": {
+                            "nullable": true,
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "options": {
+                            "default": {},
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          },
+                          "pricePence": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "wasPricePence": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "weightKg": {
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
+                          "coverageM2": {
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
+                          "piecesPerPack": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "thicknessMm": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
+                          "thicknessMaxMm": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
+                          "packContents": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "stockQuantity": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "barcode": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "sku",
+                          "title",
+                          "options",
+                          "pricePence",
+                          "wasPricePence",
+                          "weightKg",
+                          "coverageM2",
+                          "piecesPerPack",
+                          "thicknessMm",
+                          "thicknessMaxMm",
+                          "packContents",
+                          "stockQuantity",
+                          "barcode"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string"
+                          },
+                          "alt": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "shows": {
+                            "description": "The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "option": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "option",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "size": {
+                            "description": "The size it shows, such as 1800 × 300 mm; empty suits every size",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "finish": {
+                            "description": "The finish it shows; empty suits every finish",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "colour": {
+                            "description": "The colour it shows; empty suits every colour",
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "alt",
+                          "shows"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "colourImages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string"
+                          },
+                          "alt": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "size": {
+                            "type": "string"
+                          },
+                          "finish": {
+                            "type": "string"
+                          },
+                          "colour": {
+                            "description": "The colour it shows; empty suits every colour",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "colourId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "alt",
+                          "size",
+                          "finish",
+                          "colourId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "attributes": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "pimSku": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "problems": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "SKU checks for this product"
+                    }
+                  },
+                  "required": [
+                    "handle",
+                    "title",
+                    "subtitle",
+                    "description",
+                    "brand",
+                    "published",
+                    "pageType",
+                    "stockMode",
+                    "leadTimeMinDays",
+                    "leadTimeMaxDays",
+                    "categoryId",
+                    "options",
+                    "colourSetId",
+                    "colourOption",
+                    "colourOptionValue",
+                    "colourRequired",
+                    "colourLabel",
+                    "sellOnline",
+                    "position",
+                    "offlineAction",
+                    "bespoke",
+                    "variants",
+                    "images",
+                    "colourImages",
+                    "id",
+                    "attributes",
+                    "pimSku",
+                    "updatedAt",
+                    "problems"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "404": {
+            "description": "No such product"
+          },
+          "422": {
+            "description": "Something needs fixing before it can be saved"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: catalogue"
+        ]
+      }
+    },
     "/admin/products/{id}/as-shown": {
       "get": {
         "operationId": "ProductAdminController_asShown",

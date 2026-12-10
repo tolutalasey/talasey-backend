@@ -110,6 +110,28 @@ export class ProductAdminService implements OnModuleInit {
     return this.write(randomUUID(), () => state, actor, { isNew: true });
   }
 
+  // A hidden copy to start a similar product from. Codes, barcodes and stock are left empty, as
+  // they belong to the product they came from.
+  async duplicate(id: string, actor: Actor): Promise<ProductResult> {
+    const original = await this.products.load(id);
+    if (!original) return { status: 'not-found' };
+    const copy: ProductState = {
+      ...original,
+      handle: await this.freeHandle(`${original.handle}-copy`),
+      title: `${original.title} (copy)`,
+      published: false,
+      pimSku: null,
+      variants: original.variants.map((variant) => ({
+        ...variant,
+        id: randomUUID(),
+        sku: null,
+        barcode: null,
+        stockQuantity: 0,
+      })),
+    };
+    return this.write(randomUUID(), () => copy, actor, { isNew: true });
+  }
+
   update(id: string, input: ProductInput, actor: Actor): Promise<ProductResult> {
     return this.write(
       id,
@@ -199,6 +221,13 @@ export class ProductAdminService implements OnModuleInit {
         return { status: 'invalid', problems: ['Another product already uses that web address'] };
       }
       throw error;
+    }
+  }
+
+  private async freeHandle(wanted: string): Promise<string> {
+    for (let number = 1; ; number += 1) {
+      const handle = number === 1 ? wanted : `${wanted}-${number}`;
+      if (!(await this.products.find({ handle }))) return handle;
     }
   }
 
