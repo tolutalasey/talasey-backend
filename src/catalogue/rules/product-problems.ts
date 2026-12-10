@@ -63,10 +63,12 @@ export function productProblems(
     optionValues.set('Colour', colourNames);
   for (const image of product.images) {
     if (!image.alt.trim()) problems.push('Every photo needs a description (alt text)');
-    if (image.shows && !optionValues.get(image.shows.option)?.includes(image.shows.value)) {
-      problems.push(
-        `A photo is set to show ${image.shows.option}: ${image.shows.value}, which the product doesn't offer`,
-      );
+    for (const shows of image.shows ?? []) {
+      if (!optionValues.get(shows.option)?.includes(shows.value)) {
+        problems.push(
+          `A photo is set to show ${shows.option}: ${shows.value}, which the product doesn't offer`,
+        );
+      }
     }
   }
 

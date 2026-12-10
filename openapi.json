@@ -2781,22 +2781,24 @@
                               "maximum": 9007199254740991
                             },
                             "shows": {
-                              "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                              "nullable": true,
-                              "type": "object",
-                              "properties": {
-                                "option": {
-                                  "type": "string"
+                              "description": "The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option",
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "option": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  }
                                 },
-                                "value": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "option",
-                                "value"
-                              ],
-                              "additionalProperties": false
+                                "required": [
+                                  "option",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              }
                             },
                             "size": {
                               "description": "The size it shows, such as 1800 × 300 mm; empty suits every size",
@@ -2816,7 +2818,8 @@
                           },
                           "required": [
                             "url",
-                            "alt"
+                            "alt",
+                            "shows"
                           ],
                           "additionalProperties": false
                         }
@@ -3250,22 +3253,24 @@
                             "maximum": 9007199254740991
                           },
                           "shows": {
-                            "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "option": {
-                                "type": "string"
+                            "description": "The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "option": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
                               },
-                              "value": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "option",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                              "required": [
+                                "option",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
                           },
                           "size": {
                             "description": "The size it shows, such as 1800 × 300 mm; empty suits every size",
@@ -3285,7 +3290,8 @@
                         },
                         "required": [
                           "url",
-                          "alt"
+                          "alt",
+                          "shows"
                         ],
                         "additionalProperties": false
                       }
@@ -4244,22 +4250,24 @@
                             "maximum": 9007199254740991
                           },
                           "shows": {
-                            "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "option": {
-                                "type": "string"
+                            "description": "The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "option": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
                               },
-                              "value": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "option",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                              "required": [
+                                "option",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
                           },
                           "size": {
                             "description": "The size it shows, such as 1800 × 300 mm; empty suits every size",
@@ -4279,7 +4287,8 @@
                         },
                         "required": [
                           "url",
-                          "alt"
+                          "alt",
+                          "shows"
                         ],
                         "additionalProperties": false
                       }
@@ -4308,24 +4317,6 @@
                             "minimum": 0,
                             "exclusiveMinimum": true,
                             "maximum": 9007199254740991
-                          },
-                          "shows": {
-                            "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "option": {
-                                "type": "string"
-                              },
-                              "value": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "option",
-                              "value"
-                            ],
-                            "additionalProperties": false
                           },
                           "size": {
                             "type": "string"
@@ -4725,22 +4716,24 @@
                             "maximum": 9007199254740991
                           },
                           "shows": {
-                            "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "option": {
-                                "type": "string"
+                            "description": "The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "option": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
                               },
-                              "value": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "option",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                              "required": [
+                                "option",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
                           },
                           "size": {
                             "description": "The size it shows, such as 1800 × 300 mm; empty suits every size",
@@ -4760,7 +4753,8 @@
                         },
                         "required": [
                           "url",
-                          "alt"
+                          "alt",
+                          "shows"
                         ],
                         "additionalProperties": false
                       }
@@ -4789,24 +4783,6 @@
                             "minimum": 0,
                             "exclusiveMinimum": true,
                             "maximum": 9007199254740991
-                          },
-                          "shows": {
-                            "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "option": {
-                                "type": "string"
-                              },
-                              "value": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "option",
-                              "value"
-                            ],
-                            "additionalProperties": false
                           },
                           "size": {
                             "type": "string"
@@ -5193,21 +5169,23 @@
                           "maximum": 9007199254740991
                         },
                         "shows": {
-                          "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "option": {
-                              "type": "string"
+                          "description": "The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option",
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "option": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
                             },
-                            "value": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "option",
-                            "value"
-                          ]
+                            "required": [
+                              "option",
+                              "value"
+                            ]
+                          }
                         },
                         "size": {
                           "description": "The size it shows, such as 1800 × 300 mm; empty suits every size",
@@ -5227,7 +5205,8 @@
                       },
                       "required": [
                         "url",
-                        "alt"
+                        "alt",
+                        "shows"
                       ]
                     }
                   },
@@ -5255,23 +5234,6 @@
                           "minimum": 0,
                           "exclusiveMinimum": true,
                           "maximum": 9007199254740991
-                        },
-                        "shows": {
-                          "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                          "nullable": true,
-                          "type": "object",
-                          "properties": {
-                            "option": {
-                              "type": "string"
-                            },
-                            "value": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "option",
-                            "value"
-                          ]
                         },
                         "size": {
                           "type": "string"
@@ -5601,22 +5563,24 @@
                             "maximum": 9007199254740991
                           },
                           "shows": {
-                            "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "option": {
-                                "type": "string"
+                            "description": "The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "option": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
                               },
-                              "value": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "option",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                              "required": [
+                                "option",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
                           },
                           "size": {
                             "description": "The size it shows, such as 1800 × 300 mm; empty suits every size",
@@ -5636,7 +5600,8 @@
                         },
                         "required": [
                           "url",
-                          "alt"
+                          "alt",
+                          "shows"
                         ],
                         "additionalProperties": false
                       }
@@ -5665,24 +5630,6 @@
                             "minimum": 0,
                             "exclusiveMinimum": true,
                             "maximum": 9007199254740991
-                          },
-                          "shows": {
-                            "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "option": {
-                                "type": "string"
-                              },
-                              "value": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "option",
-                              "value"
-                            ],
-                            "additionalProperties": false
                           },
                           "size": {
                             "type": "string"
@@ -5904,22 +5851,24 @@
                             "maximum": 9007199254740991
                           },
                           "shows": {
-                            "description": "The option this photo shows, such as Colour: Kandla Grey; empty suits every option",
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "option": {
-                                "type": "string"
+                            "description": "The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "option": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
                               },
-                              "value": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "option",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                              "required": [
+                                "option",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
                           },
                           "size": {
                             "description": "The size it shows, such as 1800 × 300 mm; empty suits every size",
@@ -5939,7 +5888,8 @@
                         },
                         "required": [
                           "url",
-                          "alt"
+                          "alt",
+                          "shows"
                         ],
                         "additionalProperties": false
                       }

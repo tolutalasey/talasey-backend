@@ -45,7 +45,7 @@ const product: ProductState = {
       barcode: null,
     },
   ],
-  images: [{ url: '/uploads/slab.jpg', alt: 'Silver grey slabs laid on a patio' }],
+  images: [{ url: '/uploads/slab.jpg', alt: 'Silver grey slabs laid on a patio', shows: [] }],
   colourImages: [],
 };
 
@@ -68,7 +68,7 @@ describe('productProblems', () => {
     const photo = {
       url: '/uploads/blue.jpg',
       alt: 'Pigeon blue planter',
-      shows: { option: 'Colour', value: 'Pigeon blue' },
+      shows: [{ option: 'Colour', value: 'Pigeon blue' }],
     };
     const withPhoto = { ...product, images: [photo] };
     expect(productProblems(withPhoto, new Set(), ['Pigeon blue', 'Jet black'])).toEqual([]);
@@ -83,7 +83,7 @@ describe('productProblems', () => {
         {
           ...product,
           handle: 'Silver Grey!',
-          images: [{ url: '/x.jpg', alt: ' ' }],
+          images: [{ url: '/x.jpg', alt: ' ', shows: [] }],
           variants: [
             {
               ...(product.variants[0] as ProductState['variants'][number]),

@@ -29,7 +29,8 @@ export interface ImageState {
   alt: string;
   width?: number | null;
   height?: number | null;
-  shows?: ImageShows | null;
+  // Empty suits every option; with several, it shows when any of them is picked.
+  shows: ImageShows[];
   size?: string | null;
   finish?: string | null;
   colour?: string | null;

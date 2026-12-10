@@ -9,9 +9,14 @@ const image = z.object({
   width: z.number().int().positive().nullish(),
   height: z.number().int().positive().nullish(),
   shows: z
-    .object({ option: z.string(), value: z.string() })
-    .nullish()
-    .describe('The option this photo shows, such as Colour: Kandla Grey; empty suits every option'),
+    .preprocess(
+      // A single option, as sent before photos could show several, counts as a list of one.
+      (value) => (value == null ? [] : Array.isArray(value) ? value : [value]),
+      z.array(z.object({ option: z.string(), value: z.string() })),
+    )
+    .describe(
+      'The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option',
+    ),
   size: z
     .string()
     .nullish()
@@ -159,7 +164,11 @@ export const productInputSchema = z.object({
   bespoke: z.unknown().nullable(),
   variants: z.array(variantInput),
   images: z.array(image),
-  colourImages: z.array(image.extend({ colourId: z.uuid(), size: z.string(), finish: z.string() })),
+  colourImages: z.array(
+    image
+      .omit({ shows: true })
+      .extend({ colourId: z.uuid(), size: z.string(), finish: z.string() }),
+  ),
 });
 
 export const newProductSchema = z.object({

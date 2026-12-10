@@ -205,8 +205,7 @@ export class ProductRepository {
           size: size ?? null,
           finish: finish ?? null,
           colour: colour ?? null,
-          showsOption: shows?.option ?? null,
-          showsValue: shows?.value ?? null,
+          shows: shows ?? [],
           productId: id,
           rank,
         })),
@@ -264,8 +263,7 @@ function toProduct(
       alt: string;
       width: number | null;
       height: number | null;
-      showsOption: string | null;
-      showsValue: string | null;
+      shows: { option: string; value: string }[];
       size: string | null;
       finish: string | null;
       colour: string | null;
@@ -301,18 +299,16 @@ function toProduct(
     attributes: row.attributes,
     pimSku: row.pimSku,
     variants: children.variants.map(({ productId: _product, ...variant }) => variant),
-    images: children.images.map(
-      ({ url, alt, width, height, showsOption, showsValue, size, finish, colour }) => ({
-        url,
-        alt,
-        width,
-        height,
-        shows: showsOption && showsValue ? { option: showsOption, value: showsValue } : null,
-        size,
-        finish,
-        colour,
-      }),
-    ),
+    images: children.images.map(({ url, alt, width, height, shows, size, finish, colour }) => ({
+      url,
+      alt,
+      width,
+      height,
+      shows,
+      size,
+      finish,
+      colour,
+    })),
     colourImages: children.colourImages.map(({ colourId, size, finish, url, alt }) => ({
       colourId,
       size,

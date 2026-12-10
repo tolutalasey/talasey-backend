@@ -70,6 +70,7 @@ export class ProductPhotosService {
         size,
         finish,
         colour,
+        shows: [],
       },
       actor,
     );

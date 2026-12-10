@@ -127,9 +127,8 @@ export const productImages = pgTable(
     alt: text('alt').notNull(),
     width: integer('width'),
     height: integer('height'),
-    // The option this photo shows, such as Colour: Kandla Grey; null when it suits every option.
-    showsOption: text('shows_option'),
-    showsValue: text('shows_value'),
+    // The options this photo shows, such as Colour: White and Colour: Grey; empty suits every option.
+    shows: jsonb('shows').$type<{ option: string; value: string }[]>().notNull().default([]),
     // The size, finish and colour a photo shows, such as one screen in one powder coat colour;
     // each left empty suits every choice.
     size: text('size'),
