@@ -3872,6 +3872,13 @@
                         "minimum": -9007199254740991,
                         "maximum": 9007199254740991
                       },
+                      "skus": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Every option's SKU, so staff can find a product by one"
+                      },
                       "priceFromPence": {
                         "nullable": true,
                         "type": "integer",
@@ -3908,6 +3915,7 @@
                       "sellOnline",
                       "categoryId",
                       "variantCount",
+                      "skus",
                       "priceFromPence",
                       "unpriced",
                       "reduced",

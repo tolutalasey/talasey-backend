@@ -86,6 +86,7 @@ export interface ProductSummary {
   sellOnline: boolean;
   categoryId: string | null;
   variantCount: number;
+  skus: string[];
   priceFromPence: number | null;
   unpriced: number;
   reduced: number;

@@ -189,6 +189,7 @@ export const productSummarySchema = z.object({
   sellOnline: z.boolean(),
   categoryId: z.uuid().nullable(),
   variantCount: z.number().int(),
+  skus: z.array(z.string()).describe("Every option's SKU, so staff can find a product by one"),
   priceFromPence: z.number().int().nullable(),
   unpriced: z.number().int(),
   reduced: z.number().int().describe('Options with a was price, shown as clearance'),

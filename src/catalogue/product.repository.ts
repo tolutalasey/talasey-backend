@@ -141,6 +141,9 @@ export class ProductRepository {
         categoryId: products.categoryId,
         updatedAt: products.updatedAt,
         variantCount: sql<number>`count(${variants.id})::int`,
+        skus: sql<
+          string[]
+        >`coalesce(array_agg(${variants.sku}) filter (where ${variants.sku} is not null), '{}')`,
         priceFromPence: sql<number | null>`min(${variants.pricePence})`,
         unpriced: sql<number>`count(${variants.id}) filter (where ${variants.pricePence} is null)::int`,
         reduced: sql<number>`count(${variants.id}) filter (where ${variants.wasPricePence} > ${variants.pricePence})::int`,
