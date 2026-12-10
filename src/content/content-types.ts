@@ -390,6 +390,13 @@ export const CONTENT_TYPES: ContentType[] = [
           { name: 'href', label: 'Goes to', kind: 'text' },
         ],
       },
+      {
+        name: 'ribbonWords',
+        label: 'Moving words under the photo',
+        kind: 'list',
+        help: 'One per line, in the order they scroll. Left empty, the range names are used in menu order',
+      },
+      { name: 'hideRibbon', label: 'Hide the moving words', kind: 'boolean' },
       section('trust', 'Reasons to buy'),
       hideField('hideTrust'),
       {
@@ -551,6 +558,8 @@ export const CONTENT_TYPES: ContentType[] = [
           }),
         )
         .default([]),
+      ribbonWords: z.array(z.string().trim().min(1)).optional(),
+      hideRibbon: hidden,
       hideTrust: hidden,
       trustPoints: z
         .array(
