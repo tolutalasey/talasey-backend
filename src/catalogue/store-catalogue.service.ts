@@ -93,6 +93,7 @@ export function toStoreProduct(product: CatalogueProduct): StoreProduct {
       weightKg: start ? null : variant.weightKg,
       piecesPerPack: variant.piecesPerPack,
       thicknessMm: variant.thicknessMm,
+      thicknessMaxMm: variant.thicknessMaxMm,
       packContents: (variant.packContents ?? '')
         .split('\n')
         .map((line) => line.trim())

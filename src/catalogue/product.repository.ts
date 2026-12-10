@@ -36,6 +36,7 @@ const variantColumns = {
   coverageM2: variants.coverageM2,
   piecesPerPack: variants.piecesPerPack,
   thicknessMm: variants.thicknessMm,
+  thicknessMaxMm: variants.thicknessMaxMm,
   packContents: variants.packContents,
   stockQuantity: variants.stockQuantity,
   barcode: variants.barcode,

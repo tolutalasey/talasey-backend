@@ -39,6 +39,7 @@ const product: ProductState = {
       coverageM2: 1.44,
       piecesPerPack: null,
       thicknessMm: null,
+      thicknessMaxMm: null,
       packContents: null,
       stockQuantity: 12,
       barcode: null,
@@ -51,6 +52,16 @@ const product: ProductState = {
 describe('productProblems', () => {
   it('passes a complete product', () => {
     expect(productProblems(product, new Set())).toEqual([]);
+  });
+
+  it('wants a thickness range to go from thinner to thicker', () => {
+    const varies = (thicknessMm: number | null, thicknessMaxMm: number) => ({
+      ...product,
+      variants: product.variants.map((variant) => ({ ...variant, thicknessMm, thicknessMaxMm })),
+    });
+    expect(productProblems(varies(8, 12), new Set())).toEqual([]);
+    expect(productProblems(varies(12, 8), new Set())).toHaveLength(1);
+    expect(productProblems(varies(null, 12), new Set())).toHaveLength(1);
   });
 
   it('lets a photo show a colour from the colour set', () => {

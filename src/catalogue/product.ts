@@ -12,6 +12,8 @@ export interface VariantState {
   coverageM2: number | null;
   piecesPerPack: number | null;
   thicknessMm: number | null;
+  // Set when the thickness varies, such as 8–12 mm: thicknessMm is then the thinnest.
+  thicknessMaxMm: number | null;
   packContents: string | null;
   stockQuantity: number;
   barcode: string | null;

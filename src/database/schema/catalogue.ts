@@ -103,6 +103,7 @@ export const variants = pgTable(
     coverageM2: doublePrecision('coverage_m2'),
     piecesPerPack: integer('pieces_per_pack'),
     thicknessMm: doublePrecision('thickness_mm'),
+    thicknessMaxMm: doublePrecision('thickness_max_mm'),
     // For a project pack: what comes in it, one item per line.
     packContents: text('pack_contents'),
     stockQuantity: integer('stock_quantity').notNull().default(0),

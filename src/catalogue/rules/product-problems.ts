@@ -82,6 +82,13 @@ export function productProblems(
         problems.push(`${name}'s was price must be higher than its price`);
       }
     }
+    if (variant.thicknessMaxMm !== null) {
+      if (variant.thicknessMm === null)
+        problems.push(`${name} has a thickest size but no thinnest`);
+      else if (variant.thicknessMaxMm <= variant.thicknessMm) {
+        problems.push(`${name}'s thickness range must go from thinner to thicker, like 8-12`);
+      }
+    }
     for (const [option, value] of Object.entries(variant.options)) {
       if (!optionValues.get(option)?.includes(value)) {
         problems.push(`${name} uses ${option}: ${value}, which the product doesn't offer`);

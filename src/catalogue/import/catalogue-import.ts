@@ -67,6 +67,7 @@ function newVariant(variant: PimVariant, product: PimProduct): VariantState {
     coverageM2: null,
     piecesPerPack: null,
     thicknessMm: null,
+    thicknessMaxMm: null,
     packContents: null,
     stockQuantity: 0,
     barcode: null,

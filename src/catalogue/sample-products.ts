@@ -48,6 +48,7 @@ const variant = (fields: Partial<VariantState> & Pick<VariantState, 'sku' | 'tit
   coverageM2: null,
   piecesPerPack: null,
   thicknessMm: null,
+  thicknessMaxMm: null,
   packContents: null,
   stockQuantity: 0,
   barcode: null,

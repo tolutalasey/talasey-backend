@@ -3110,6 +3110,10 @@
                               "nullable": true,
                               "type": "number"
                             },
+                            "thicknessMaxMm": {
+                              "nullable": true,
+                              "type": "number"
+                            },
                             "packContents": {
                               "type": "array",
                               "items": {
@@ -3131,6 +3135,7 @@
                             "weightKg",
                             "piecesPerPack",
                             "thicknessMm",
+                            "thicknessMaxMm",
                             "packContents"
                           ],
                           "additionalProperties": false
@@ -3574,6 +3579,10 @@
                             "nullable": true,
                             "type": "number"
                           },
+                          "thicknessMaxMm": {
+                            "nullable": true,
+                            "type": "number"
+                          },
                           "packContents": {
                             "type": "array",
                             "items": {
@@ -3595,6 +3604,7 @@
                           "weightKg",
                           "piecesPerPack",
                           "thicknessMm",
+                          "thicknessMaxMm",
                           "packContents"
                         ],
                         "additionalProperties": false
@@ -4156,6 +4166,13 @@
                             "minimum": 0,
                             "exclusiveMinimum": true
                           },
+                          "thicknessMaxMm": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
                           "packContents": {
                             "default": null,
                             "nullable": true,
@@ -4185,6 +4202,7 @@
                           "coverageM2",
                           "piecesPerPack",
                           "thicknessMm",
+                          "thicknessMaxMm",
                           "packContents",
                           "stockQuantity",
                           "barcode"
@@ -4629,6 +4647,13 @@
                             "minimum": 0,
                             "exclusiveMinimum": true
                           },
+                          "thicknessMaxMm": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
                           "packContents": {
                             "default": null,
                             "nullable": true,
@@ -4658,6 +4683,7 @@
                           "coverageM2",
                           "piecesPerPack",
                           "thicknessMm",
+                          "thicknessMaxMm",
                           "packContents",
                           "stockQuantity",
                           "barcode"
@@ -5099,6 +5125,13 @@
                           "minimum": 0,
                           "exclusiveMinimum": true
                         },
+                        "thicknessMaxMm": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": true
+                        },
                         "packContents": {
                           "default": null,
                           "nullable": true,
@@ -5490,6 +5523,13 @@
                             "minimum": 0,
                             "exclusiveMinimum": true
                           },
+                          "thicknessMaxMm": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
                           "packContents": {
                             "default": null,
                             "nullable": true,
@@ -5519,6 +5559,7 @@
                           "coverageM2",
                           "piecesPerPack",
                           "thicknessMm",
+                          "thicknessMaxMm",
                           "packContents",
                           "stockQuantity",
                           "barcode"
@@ -6184,6 +6225,10 @@
                             "nullable": true,
                             "type": "number"
                           },
+                          "thicknessMaxMm": {
+                            "nullable": true,
+                            "type": "number"
+                          },
                           "packContents": {
                             "type": "array",
                             "items": {
@@ -6205,6 +6250,7 @@
                           "weightKg",
                           "piecesPerPack",
                           "thicknessMm",
+                          "thicknessMaxMm",
                           "packContents"
                         ],
                         "additionalProperties": false

@@ -1,0 +1,1 @@
+ALTER TABLE "variant" ADD COLUMN "thickness_max_mm" double precision;
