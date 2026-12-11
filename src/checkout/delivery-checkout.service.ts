@@ -154,6 +154,20 @@ export class DeliveryCheckoutService {
     }
   }
 
+  // A held day lapses after a while. Coming back to the basket holds the same day again while it is
+  // still offered and free; otherwise the day is cleared so checkout asks for one up front, rather
+  // than refusing the order at the last step.
+  async keepDay(basket: Basket): Promise<Basket> {
+    const slot = basket.slot;
+    if (!slot || slot.status !== 'held' || basket.orderId) return basket;
+    const hold = await this.slots.findHold(slot.holdId);
+    if (hold && hold.reference === basket.id && this.slots.isActive(hold)) return basket;
+    if (hold) await this.slots.release(hold.id);
+    const renewed = await this.holdDay(basket, slot.date);
+    if (!renewed.ok) await this.baskets.update(basket.id, { slot: null });
+    return (await this.baskets.find(basket.id)) ?? basket;
+  }
+
   async answerAccess(basket: Basket, access: AccessAnswers) {
     await this.baskets.update(basket.id, { access });
   }

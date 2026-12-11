@@ -94,8 +94,9 @@ export class CheckoutService {
   async startPayment(
     basketId: string,
   ): Promise<CheckoutResult<{ clientSecret: string | null; amountPence: number }>> {
-    const basket = await this.baskets.find(basketId);
-    if (!basket) return refused(['Basket not found'], 404);
+    const found = await this.baskets.find(basketId);
+    if (!found) return refused(['Basket not found'], 404);
+    const basket = await this.delivery.keepDay(found);
     const { problems, totalPence } = await this.problems(basket);
     if (problems.length > 0) return refused(problems);
     const started = await this.payments.start(basket.id, totalPence, basket.paymentReference);
@@ -108,9 +109,10 @@ export class CheckoutService {
   // Places the order once. Completing a basket that already has an order returns that order, so a
   // double click or Stripe's webhook arriving after the browser can't place it twice.
   async complete(basketId: string, paymentReference?: string): Promise<CheckoutResult<string>> {
-    const basket = await this.baskets.find(basketId);
-    if (!basket) return refused(['Basket not found'], 404);
-    if (basket.orderId) return { ok: true, value: basket.orderId };
+    const found = await this.baskets.find(basketId);
+    if (!found) return refused(['Basket not found'], 404);
+    if (found.orderId) return { ok: true, value: found.orderId };
+    const basket = await this.delivery.keepDay(found);
 
     const { problems, totalPence, deliveryPence, discountPence, promotion } =
       await this.problems(basket);

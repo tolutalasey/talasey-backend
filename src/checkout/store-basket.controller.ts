@@ -75,7 +75,7 @@ export class StoreBasketController {
   @Returns(basketSchema)
   @Fails([404, 'No such basket'])
   async find(@ValidParam('id', id) basketId: string): Promise<BasketDto> {
-    return this.views.view(await this.basket(basketId));
+    return this.views.view(await this.delivery.keepDay(await this.basket(basketId)));
   }
 
   @Post(':id/lines')
